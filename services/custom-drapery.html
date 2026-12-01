@@ -146,8 +146,9 @@
   <link href="../images/webclip.png" rel="apple-touch-icon">
 </head>
 <body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
   <div class="page-wrapper">
-    <nav class="navbar">
+    <header class="navbar">
       <div class="contact-bar">
         <div class="contact-bar_inner">
           <a href="tel:+13059510485">305-951-0485</a>
@@ -164,13 +165,13 @@
         <div class="container-full">
           <div class="navbar_component">
             <a href="../index.html" class="navbar_logo-wrap w-inline-block"><img src="../images/0df6aac8-380f-4251-83a9-b24bc322b6ef.png" alt="The Hospitality House Co. logo" width="175" height="175" loading="eager" decoding="async"></a>
-            <div class="navbar_links" id="site-nav">
+            <nav class="navbar_links" id="site-nav" aria-label="Primary">
               <a href="../index.html" class="navbar_link">projects</a>
               <a href="../about.html" class="navbar_link">About</a>
               <a href="../archive.html" class="navbar_link">Archive</a>
               <div class="navbar_dropdown">
-              <button type="button" class="navbar_link navbar_dropdown-toggle" aria-expanded="false" aria-haspopup="true">Services</button>
-              <div class="navbar_dropdown-panel">
+              <button type="button" class="navbar_link navbar_dropdown-toggle" aria-expanded="false" aria-haspopup="true" aria-controls="services-menu">Services</button>
+              <div class="navbar_dropdown-panel" id="services-menu">
         <a href="../services/custom-roller-shades.html">Custom roller shades</a>
         <a href="../services/motorized-shades.html">Motorized shades</a>
         <a href="../services/zip-screens.html">Zip screens</a>
@@ -189,12 +190,12 @@
                 <a href="https://wa.me/13059510485" target="_blank" rel="noopener noreferrer">WhatsApp</a>
                 <a href="../contact.html">Get a Free Estimate</a>
               </div>
-            </div>
+            </nav>
             <div class="navbar_actions">
               <a class="navbar_cta" href="../contact.html">Get a Free Estimate</a>
             </div>
             <div class="navbar_hamburger-wrap" role="button" tabindex="0" aria-label="Open menu" aria-expanded="false" aria-controls="site-nav">
-              <div class="navbar_hamburger">
+              <div class="navbar_hamburger" aria-hidden="true">
                 <div class="navbar_hamburger-line _1"></div>
                 <div class="navbar_hamburger-line _2"></div>
               </div>
@@ -202,8 +203,8 @@
           </div>
         </div>
       </div>
-    </nav>
-    <main class="main-wrapper">
+    </header>
+    <main id="main-content" tabindex="-1" class="main-wrapper">
       <article class="service-page">
         <div class="service-wrap">
           <nav class="breadcrumbs" aria-label="Breadcrumb"><ol><li><a href="../index.html">Home</a></li><li aria-current="page">Custom drapery</li></ol></nav>
@@ -339,7 +340,7 @@
             </div>
           </div>
           <div class="list-signup_hp" aria-hidden="true">
-            <input type="text" name="b_e6e63503db15eb58eb90d439b_2d44676286" tabindex="-1" value="" autocomplete="off">
+            <input type="text" name="b_e6e63503db15eb58eb90d439b_2d44676286" tabindex="-1" value="" autocomplete="off" aria-hidden="true" aria-label="Leave this field blank">
           </div>
           <button class="list-signup_submit" type="submit">Get a Free Estimate</button>
           <p class="list-signup_status" role="status" aria-live="polite" tabindex="-1"></p>
@@ -361,6 +362,7 @@
                 <li><a href="https://www.instagram.com/thehospitalityhouseco/" target="_blank" rel="noopener noreferrer">Instagram</a></li>
                 <li><a href="../contact.html">Get a Free Estimate</a></li>
                 <li><a href="../designers.html">Trade Program</a></li>
+                <li><a href="../accessibility.html">Accessibility</a></li>
               </ul>
             </div>
             
