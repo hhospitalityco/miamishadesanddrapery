@@ -381,11 +381,16 @@ select.contact-form_field {
 }
 
 .service-figure figcaption,
-.service-gallery figcaption {
+.service-gallery figcaption,
+.photo-credit {
   margin-top: 0.35rem;
   color: #444;
   font-size: 0.85rem;
   line-height: 1.4;
+}
+
+.photo-credit {
+  margin-bottom: 0;
 }
 
 .breadcrumbs ol,
