@@ -421,7 +421,7 @@ select.contact-form_field {
 .breadcrumbs li + li::before {
   content: "/";
   margin-right: 0.5rem;
-  color: #888;
+  color: #5c5c59;
 }
 
 .link-list li {
@@ -853,9 +853,10 @@ button:focus-visible,
 input:focus-visible,
 select:focus-visible,
 textarea:focus-visible,
-summary:focus-visible {
-  outline: 1px solid var(--ink);
-  outline-offset: 3px;
+summary:focus-visible,
+[role="button"]:focus-visible {
+  outline: 2px solid var(--ink);
+  outline-offset: 2px;
 }
 
 /* Header ---------------------------------------------------------- */
@@ -992,8 +993,9 @@ summary:focus-visible {
 .navbar_dropdown-toggle:hover,
 .navbar_link:focus-visible,
 .navbar_dropdown-toggle:focus-visible {
-  text-decoration: none;
-  opacity: 0.5;
+  text-decoration: underline;
+  text-underline-offset: 0.28em;
+  opacity: 1;
 }
 
 .navbar_link.w--current {
@@ -1046,7 +1048,9 @@ summary:focus-visible {
 .navbar_dropdown-panel a:hover,
 .navbar_dropdown-panel a:focus-visible {
   color: var(--ink);
-  opacity: 0.5;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  opacity: 1;
 }
 
 .navbar_dropdown-label {
@@ -1198,7 +1202,7 @@ summary:focus-visible {
 .client-marquee_list li::before {
   content: "·";
   margin-right: 1.25rem;
-  color: #bdbdb8;
+  color: #5c5c59;
   letter-spacing: 0;
 }
 
@@ -1807,7 +1811,7 @@ summary:focus-visible {
   color: var(--ink);
   text-underline-offset: 0.18em;
   text-decoration-thickness: 1px;
-  text-decoration-color: #c8c8c4;
+  text-decoration-color: currentColor;
 }
 
 .breadcrumbs a:hover,
@@ -1901,7 +1905,6 @@ textarea.contact-form_field {
 
 .contact-form_field:focus {
   border-color: var(--ink);
-  outline: none;
 }
 
 .contact-form_field-label,
@@ -1955,7 +1958,7 @@ textarea.contact-form_field {
 .home-cta_contact a {
   color: var(--ink);
   text-decoration: none;
-  border-bottom: 1px solid var(--line);
+  border-bottom: 1px solid var(--ink);
   font-size: 0.95rem;
 }
 
@@ -1999,7 +2002,7 @@ textarea.contact-form_field {
 }
 
 .list-signup_input:focus {
-  outline: 1px solid var(--paper);
+  outline: 2px solid var(--paper);
   outline-offset: 2px;
   border-color: var(--paper);
 }
@@ -2061,8 +2064,11 @@ textarea.contact-form_field {
 .footer_contact a,
 .footer_sitemap a {
   color: var(--paper);
-  text-decoration: none;
-  border-bottom: 1px solid transparent;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+  text-decoration-color: rgba(255, 255, 255, 0.85);
+  border-bottom: 0;
 }
 
 .footer_contact a:hover,
@@ -2074,7 +2080,7 @@ textarea.contact-form_field {
 }
 
 .footer_text {
-  color: #9a9a96;
+  color: #d0d0cc;
   letter-spacing: 0.08em;
   text-transform: uppercase;
   font-size: 0.68rem;
@@ -2396,12 +2402,33 @@ textarea.contact-form_field {
 }
 
 @media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
   .client-marquee_track,
   .work-list_image,
   .service-card_media img,
   .trade-look_item img {
     animation: none !important;
     transition: none !important;
+    transform: none !important;
+  }
+
+  .about_heading h1,
+  .about_heading h2,
+  .about_divider {
+    transform: none !important;
+    filter: none !important;
   }
 }
 
@@ -2673,7 +2700,9 @@ textarea.contact-form_field {
 
 a.proof_name:hover,
 a.proof_name:focus-visible {
-  opacity: 0.5;
+  opacity: 1;
+  text-decoration: underline;
+  text-underline-offset: 0.12em;
 }
 
 .proof_google {
@@ -2685,7 +2714,7 @@ a.proof_name:focus-visible {
 }
 
 .proof_google .micro-label {
-  color: rgba(255, 255, 255, 0.62);
+  color: rgba(255, 255, 255, 0.92);
 }
 
 .proof_google h3 {
@@ -3422,4 +3451,124 @@ html:has(.trade-page) {
   .trade-look_item img {
     aspect-ratio: 4 / 3;
   }
+}
+
+/* Accessibility --------------------------------------------------- */
+
+.skip-link {
+  position: absolute;
+  left: 0.75rem;
+  top: 0.75rem;
+  z-index: 10000;
+  padding: 0.75rem 1.05rem;
+  background: #fff;
+  color: #0a0a0a;
+  border: 2px solid #0a0a0a;
+  font-family: Outfit, "Mona Sans", sans-serif;
+  font-size: 0.8rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  line-height: 1;
+  text-decoration: none;
+  text-transform: uppercase;
+  transform: translateY(-160%);
+}
+
+.skip-link:focus,
+.skip-link:focus-visible {
+  transform: none;
+  outline: 2px solid #0a0a0a;
+  outline-offset: 2px;
+}
+
+#main-content:focus {
+  outline: none;
+}
+
+.contact-bar a:focus-visible,
+.footer a:focus-visible,
+.list-signup a:focus-visible,
+.list-signup button:focus-visible,
+.list-signup input:focus-visible,
+.list-signup_submit:focus-visible,
+.mobile-contact-bar a:focus-visible,
+.home-hero a:focus-visible,
+.hero-cta:focus-visible,
+.proof_google_cta:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 2px;
+}
+
+.contact-form_field,
+select.contact-form_field,
+textarea.contact-form_field,
+.w-input,
+.w-select {
+  border-color: #6f6f6c;
+}
+
+.list-signup_input {
+  border-color: #b5b5b0;
+}
+
+input::placeholder,
+textarea::placeholder,
+.w-input::placeholder,
+.w-select::placeholder {
+  color: #4f4f4c;
+  opacity: 1;
+}
+
+.list-signup_input::placeholder {
+  color: #d7d7d3;
+  opacity: 1;
+}
+
+.contact-form_checkbox input {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip: rect(0, 0, 0, 0);
+  white-space: nowrap;
+  border: 0;
+}
+
+.contact-form_checkbox-check {
+  border: 1px solid #0a0a0a !important;
+  background-color: #fff !important;
+}
+
+.contact-form_checkbox:has(input:checked) .contact-form_checkbox-check,
+.contact-form_checkbox-check.w--redirected-checked {
+  background-color: #0a0a0a !important;
+  border-color: #0a0a0a !important;
+}
+
+.contact-form_checkbox:focus-within .contact-form_checkbox-check {
+  outline: 2px solid #0a0a0a;
+  outline-offset: 2px;
+}
+
+.navbar_dropdown.is-dismissed .navbar_dropdown-panel,
+.navbar_dropdown.is-dismissed:hover .navbar_dropdown-panel,
+.navbar_dropdown.is-dismissed:focus-within .navbar_dropdown-panel {
+  display: none;
+}
+
+.contact-bar_inner > * + *::before {
+  color: #c8c8c4;
+}
+
+html.w-mod-js:not(.w-mod-ix) .about_heading h1,
+html.w-mod-js:not(.w-mod-ix) .about_heading h2,
+html.w-mod-js:not(.w-mod-ix) .about_divider {
+  transform: none !important;
+  filter: none !important;
+}
+
+.form-mailto-status.is-error {
+  border-color: #0a0a0a;
 }

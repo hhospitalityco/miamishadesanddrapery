@@ -29,7 +29,25 @@
   var hamburger = document.querySelector(".navbar_hamburger-wrap");
   var menu = document.querySelector(".navbar_links");
 
-  function setOpen(open) {
+  function mobileNav() {
+    return window.matchMedia("(max-width: 991px)").matches;
+  }
+
+  function visibleFocusable(root) {
+    if (!root) return [];
+    return Array.prototype.filter.call(
+      root.querySelectorAll(
+        "a[href], button:not([disabled]), input:not([disabled]):not([type='hidden']), select:not([disabled]), textarea:not([disabled]), [role='button']"
+      ),
+      function (el) {
+        if (el.closest("[hidden], [aria-hidden='true']")) return false;
+        var style = window.getComputedStyle(el);
+        return style.display !== "none" && style.visibility !== "hidden";
+      }
+    );
+  }
+
+  function setOpen(open, options) {
     if (!menu || !hamburger) return;
     var nav = document.querySelector(".navbar");
     if (open && nav) {
@@ -41,9 +59,25 @@
     hamburger.setAttribute("aria-expanded", open ? "true" : "false");
     hamburger.setAttribute("aria-label", open ? "Close menu" : "Open menu");
     document.body.classList.toggle("nav-open", open);
+    if (!open) {
+      menu.querySelectorAll(".navbar_dropdown.is-open").forEach(function (drop) {
+        drop.classList.remove("is-open");
+        var toggle = drop.querySelector(".navbar_dropdown-toggle");
+        if (toggle) toggle.setAttribute("aria-expanded", "false");
+      });
+    }
+    if (open && mobileNav()) {
+      var first = menu.querySelector("a[href], button");
+      if (first) first.focus();
+    } else if (!open && options && options.returnFocus) {
+      hamburger.focus();
+    }
   }
 
   if (hamburger && menu) {
+    if (!hamburger.hasAttribute("aria-controls")) hamburger.setAttribute("aria-controls", "site-nav");
+    if (!hamburger.hasAttribute("aria-expanded")) hamburger.setAttribute("aria-expanded", "false");
+    if (!hamburger.hasAttribute("aria-label")) hamburger.setAttribute("aria-label", "Open menu");
     hamburger.addEventListener("click", function () {
       setOpen(!menu.classList.contains("is-open"));
     });
@@ -56,23 +90,115 @@
     menu.addEventListener("click", function (event) {
       if (event.target.closest("a")) setOpen(false);
     });
-    menu.querySelectorAll(".navbar_dropdown-toggle").forEach(function (button) {
+    menu.querySelectorAll(".navbar_dropdown").forEach(function (drop) {
+      var button = drop.querySelector(".navbar_dropdown-toggle");
+      if (!button) return;
+      var panel = drop.querySelector(".navbar_dropdown-panel");
+      if (panel && !panel.id) panel.id = "services-menu";
+      if (panel && panel.id && !button.hasAttribute("aria-controls")) {
+        button.setAttribute("aria-controls", panel.id);
+      }
       button.addEventListener("click", function () {
-        var drop = button.closest(".navbar_dropdown");
+        drop.classList.remove("is-dismissed");
         var open = drop.classList.toggle("is-open");
         button.setAttribute("aria-expanded", open ? "true" : "false");
       });
+      drop.addEventListener("focusin", function () {
+        if (!drop.classList.contains("is-dismissed")) button.setAttribute("aria-expanded", "true");
+      });
+      drop.addEventListener("focusout", function () {
+        window.setTimeout(function () {
+          if (!drop.contains(document.activeElement)) {
+            drop.classList.remove("is-dismissed");
+            if (!drop.classList.contains("is-open")) button.setAttribute("aria-expanded", "false");
+          }
+        }, 0);
+      });
     });
     document.addEventListener("keydown", function (event) {
-      if (event.key === "Escape") setOpen(false);
+      if (event.key === "Escape") {
+        if (menu.classList.contains("is-open")) {
+          event.preventDefault();
+          setOpen(false, { returnFocus: true });
+          return;
+        }
+        var activeDrop = document.activeElement && document.activeElement.closest(".navbar_dropdown");
+        if (activeDrop) {
+          event.preventDefault();
+          activeDrop.classList.add("is-dismissed");
+          activeDrop.classList.remove("is-open");
+          var toggle = activeDrop.querySelector(".navbar_dropdown-toggle");
+          if (toggle) {
+            toggle.setAttribute("aria-expanded", "false");
+            toggle.focus();
+          }
+        }
+        return;
+      }
+      if (event.key !== "Tab" || !menu.classList.contains("is-open") || !mobileNav()) return;
+      var bar = document.querySelector(".mobile-contact-bar");
+      var items = visibleFocusable(menu);
+      if (hamburger) items.unshift(hamburger);
+      if (bar) items = items.concat(visibleFocusable(bar));
+      if (!items.length) return;
+      var first = items[0];
+      var last = items[items.length - 1];
+      var active = document.activeElement;
+      if (event.shiftKey && active === first) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && active === last) {
+        event.preventDefault();
+        first.focus();
+      }
     });
   }
 
+  function prepareStatus(status) {
+    if (!status) return;
+    status.setAttribute("role", "status");
+    status.setAttribute("aria-live", "polite");
+    if (!status.hasAttribute("tabindex")) status.setAttribute("tabindex", "-1");
+  }
+
+  function fieldMessage(form) {
+    var invalid = form.querySelector(":invalid");
+    if (!invalid) return "Please check the form and try again.";
+    var label = invalid.id ? form.querySelector('label[for="' + invalid.id + '"]') : null;
+    var name = label ? label.textContent.replace(/\s+/g, " ").trim() : "This field";
+    return name + ": " + (invalid.validationMessage || "Please check this field.");
+  }
+
+  function showFormError(form, status) {
+    prepareStatus(status);
+    if (status) {
+      status.hidden = false;
+      status.classList.add("is-error");
+      status.textContent = fieldMessage(form);
+    }
+    var invalid = form.querySelector(":invalid");
+    if (invalid && typeof invalid.focus === "function") invalid.focus();
+  }
+
+  function watchInvalid(form, status) {
+    form.addEventListener(
+      "invalid",
+      function () {
+        showFormError(form, status);
+      },
+      true
+    );
+  }
+
   document.querySelectorAll("form[data-mailto]").forEach(function (form) {
+    var status = form.querySelector(".form-mailto-status");
+    var successHtml = status ? status.innerHTML : "";
+    prepareStatus(status);
+    watchInvalid(form, status);
     form.addEventListener("submit", function (event) {
       event.preventDefault();
       if (typeof form.reportValidity === "function" && !form.checkValidity()) {
-        form.reportValidity();
+        showFormError(form, status);
         return;
       }
       var to = form.getAttribute("data-mailto");
@@ -92,8 +218,12 @@
         encodeURIComponent(subject) +
         "&body=" +
         encodeURIComponent(lines.join("\n"));
-      var status = form.querySelector(".form-mailto-status");
-      if (status) status.hidden = false;
+      if (status) {
+        status.classList.remove("is-error");
+        status.innerHTML = successHtml;
+        status.hidden = false;
+        if (typeof status.focus === "function") status.focus();
+      }
       window.location.href = href;
     });
   });
@@ -107,6 +237,8 @@
 
   function showListStatus(status, ok, message) {
     if (!status) return;
+    prepareStatus(status);
+    status.hidden = false;
     status.classList.toggle("is-error", !ok);
     status.classList.toggle("is-success", ok);
     status.replaceChildren();
@@ -161,14 +293,15 @@
   }
 
   document.querySelectorAll("form.list-signup_form").forEach(function (form) {
+    var status = form.querySelector(".list-signup_status");
+    prepareStatus(status);
+    watchInvalid(form, status);
     form.addEventListener("submit", function (event) {
       event.preventDefault();
       if (typeof form.reportValidity === "function" && !form.checkValidity()) {
-        form.reportValidity();
+        showFormError(form, status);
         return;
       }
-
-      var status = form.querySelector(".list-signup_status");
       var button = form.querySelector('[type="submit"]');
       var action = form.getAttribute("action") || "";
       if (action.indexOf("/subscribe/post?") === -1) {
