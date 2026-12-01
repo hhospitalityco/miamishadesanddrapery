@@ -1,3 +1,20 @@
+/* Every public page loads this file. The Meta Pixel lives in meta-pixel.js
+   so the HTML documents stay untouched. A failure here must not block the UI below. */
+(function () {
+  try {
+    if (window.__msdMetaPixelLoader) return;
+    var current = document.currentScript;
+    if (!current || !current.src) return;
+    window.__msdMetaPixelLoader = true;
+    var script = document.createElement("script");
+    script.src = new URL("meta-pixel.js", current.src).href;
+    script.async = true;
+    (document.head || document.documentElement).appendChild(script);
+  } catch (err) {
+    if (window.console && console.error) console.error(err);
+  }
+})();
+
 (function () {
   document.querySelectorAll(".work-list_content").forEach(function (content) {
     if (content.querySelector(".work-frame")) return;
