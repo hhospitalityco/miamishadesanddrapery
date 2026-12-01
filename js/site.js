@@ -1,4 +1,14 @@
 (function () {
+  document.querySelectorAll(".work-list_content").forEach(function (content) {
+    if (content.querySelector(".work-frame")) return;
+    var img = content.querySelector(".work-list_image");
+    if (!img) return;
+    var frame = document.createElement("div");
+    frame.className = "work-frame";
+    content.insertBefore(frame, img);
+    frame.appendChild(img);
+  });
+
   var hamburger = document.querySelector(".navbar_hamburger-wrap");
   var menu = document.querySelector(".navbar_links");
 

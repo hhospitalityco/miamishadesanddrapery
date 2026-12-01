@@ -82,9 +82,13 @@
     <div class="contact-bar">
       <div class="contact-bar_inner">
         <a href="tel:+13059510485">305-951-0485</a>
-        <a href="mailto:hhospitalityco@gmail.com">hhospitalityco@gmail.com</a>
-        <a href="https://wa.me/13059510485" target="_blank" rel="noopener noreferrer">WhatsApp</a>
-        <span class="contact-bar_note">We come to you · Miami-Dade, Broward &amp; Palm Beach</span>
+        <span class="contact-bar_place">Miami</span>
+        <span class="contact-bar_place">Broward</span>
+        <span class="contact-bar_place">Palm Beach</span>
+        <span class="contact-bar_aside">
+          <a href="mailto:hhospitalityco@gmail.com">hhospitalityco@gmail.com</a>
+          <a href="https://wa.me/13059510485" target="_blank" rel="noopener noreferrer">WhatsApp</a>
+        </span>
       </div>
     </div>
       <div class="padding-global nav">
@@ -131,30 +135,49 @@
       </div>
     </nav>
     <main class="main-wrapper">
-      <section data-w-id="8132ef1e-9114-e198-c8b7-71dbadc01ac7" class="section_about-header">
-        <div class="about-header_component">
-          <div class="about-header_image-wrap">
-            <div class="overlay top-gradient"></div><img sizes="(max-width: 720px) 100vw, 720px" srcset="images/hh4-p-500.jpg 500w, images/hh4.jpg 720w" alt="Custom window treatments by The Hospitality House Co." src="images/hh4.jpg" loading="lazy" class="about-header_image" width="720" height="478">
-            <div class="about-header_gradient-pic"></div>
-          </div>
-          <div class="padding-global hero-text">
-            <div class="w-layout-blockcontainer container-medium w-container">
-              <div class="about_content">
-                <div class="about-header_text-wrap">
-                  <div class="about_heading">
-                    <h1 data-w-id="8132ef1e-9114-e198-c8b7-71dbadc01ad1" style="-webkit-transform:translate3d(0, 100%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(16deg) skew(0, 0);-moz-transform:translate3d(0, 100%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(16deg) skew(0, 0);-ms-transform:translate3d(0, 100%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(16deg) skew(0, 0);transform:translate3d(0, 100%, 0) scale3d(1, 1, 1) rotateX(0) rotateY(0) rotateZ(16deg) skew(0, 0);filter:blur(5px)" class="heading-style-h4">Welcome to The Hospitality House</h1>
-                  </div>
-                  <p>Luxury Window Treatment Specialists</p>
-                  <p class="hero-service-line">Custom drapery, roller shades, motorized shades, and zip screens for hotels, restaurants, and homes across Miami-Dade, Broward, and Palm Beach. Hospitality projects include Eden Roc Miami Beach and Eataly West Palm Beach.</p>
-                </div>
-              </div>
-            </div>
+      <section class="home-hero" aria-label="Introduction">
+        <div class="home-hero_media">
+          <img class="home-hero_image" src="images/projects/faena-cabana-5.jpg" srcset="images/projects/faena-cabana-5-p-500.jpg 500w, images/projects/faena-cabana-5-p-800.jpg 800w, images/projects/faena-cabana-5-p-1080.jpg 1080w, images/projects/faena-cabana-5.jpg 1600w" sizes="100vw" alt="Poolside cabanas with white outdoor drapery and red trim at Faena Miami Beach" width="1600" height="1200" fetchpriority="high" decoding="async">
+          <div class="home-hero_shade" aria-hidden="true"></div>
+        </div>
+        <div class="home-hero_copy">
+          <p class="micro-label">Luxury Window Treatment Specialists</p>
+          <h1>Welcome to The Hospitality House</h1>
+          <p class="hero-service-line">Custom drapery, roller shades, motorized shades, and zip screens for hotels, restaurants, and homes across Miami-Dade, Broward, and Palm Beach. Hospitality projects include Eden Roc Miami Beach and Eataly West Palm Beach.</p>
+          <a class="hero-cta" href="contact.html">Get a Free Estimate</a>
+        </div>
+      </section>
+      <section class="client-marquee" aria-label="Hospitality clients">
+        <div class="client-marquee_viewport">
+          <div class="client-marquee_track">
+            <ul class="client-marquee_list">
+              <li>Fontainebleau Miami Beach</li>
+              <li>Eden Roc</li>
+              <li>Nobu</li>
+              <li>Faena</li>
+              <li>The Setai</li>
+              <li>Eataly West Palm Beach</li>
+            </ul>
+            <ul class="client-marquee_list" aria-hidden="true">
+              <li>Fontainebleau Miami Beach</li>
+              <li>Eden Roc</li>
+              <li>Nobu</li>
+              <li>Faena</li>
+              <li>The Setai</li>
+              <li>Eataly West Palm Beach</li>
+            </ul>
           </div>
         </div>
       </section>
       <section data-w-id="30cfefdf-e1b9-8770-222d-0a067bf50c73" class="section_work-list">
         <div class="w-layout-blockcontainer container-medium w-container">
-          <h2 class="works-heading">Recent Projects</h2>
+          <div class="portfolio-intro">
+            <div>
+              <p class="micro-label">Portfolio</p>
+              <h2 class="works-heading">Recent Projects</h2>
+            </div>
+            <a class="portfolio-intro_link" href="archive.html">Archive</a>
+          </div>
           <div class="works-list_wrapper">
             <div class="works-list_list">
               <div class="works-list_item">
@@ -358,21 +381,52 @@
       </section>
       
       <section class="service-index">
-        <div class="service-wrap">
-          <h2>Services</h2>
-          <ul class="link-list">
+        <div class="service-showcase">
+          <div class="service-showcase_head">
+            <p class="micro-label">Atelier</p>
+            <h2>Services</h2>
+          </div>
+          <div class="service-grid">
+            <a class="service-card" href="services/custom-drapery.html">
+              <span class="service-card_media"><img src="images/projects/altis-apartments-1.jpg" alt="" width="1600" height="1110" loading="lazy" decoding="async"></span>
+              <span class="service-card_index">01</span>
+              <span class="service-card_title">Custom Drapery &amp; Sheers</span>
+              <span class="service-card_text">Velvet, sheers, ripplefold, and ceiling cloth.</span>
+            </a>
+            <a class="service-card" href="services/motorized-shades.html">
+              <span class="service-card_media"><img src="images/projects/brickell-city-centre-1.jpg" alt="" width="1600" height="1113" loading="lazy" decoding="async"></span>
+              <span class="service-card_index">02</span>
+              <span class="service-card_title">Motorized Roller Shades</span>
+              <span class="service-card_text">Remote, wall switch, or app-style control.</span>
+            </a>
+            <a class="service-card" href="services/zip-screens.html">
+              <span class="service-card_media"><img src="images/projects/sirocco-mediterranean-1.jpg" alt="" width="1600" height="1067" loading="lazy" decoding="async"></span>
+              <span class="service-card_index">03</span>
+              <span class="service-card_title">Outdoor Zip Screens</span>
+              <span class="service-card_text">Patios, pergolas, and open restaurant sides.</span>
+            </a>
+            <a class="service-card" href="projects/custom-cushions.html">
+              <span class="service-card_media"><img src="images/projects/paraiso-bay-4.jpg" alt="" width="900" height="1600" loading="lazy" decoding="async"></span>
+              <span class="service-card_index">04</span>
+              <span class="service-card_title">Custom Cushions</span>
+              <span class="service-card_text">Hospitality seating, measured and made to the frame.</span>
+            </a>
+          </div>
+          <ul class="link-list service-index_links">
             <li><a href="services/custom-roller-shades.html">Custom roller shades</a> for screen, solar, blackout, and zebra fabric.</li>
             <li><a href="services/motorized-shades.html">Motorized shades</a> with a remote, a wall switch, or app-style control.</li>
             <li><a href="services/zip-screens.html">Zip screens</a> for patios, pergolas, and open restaurant sides.</li>
             <li><a href="services/custom-drapery.html">Custom drapery</a> including velvet, sheers, ripplefold, and ceiling cloth.</li>
           </ul>
-          <h2>Service areas</h2>
-          <ul class="link-list">
-            <li><a href="areas/miami.html">Miami</a></li>
-            <li><a href="areas/miami-beach.html">Miami Beach</a></li>
-            <li><a href="areas/fort-lauderdale.html">Fort Lauderdale</a></li>
-            <li><a href="areas/boca-raton-palm-beach.html">Boca Raton and Palm Beach</a></li>
-          </ul>
+          <div class="area-row">
+            <h2 class="micro-label">Service areas</h2>
+            <ul class="link-list area-links">
+              <li><a href="areas/miami.html">Miami</a></li>
+              <li><a href="areas/miami-beach.html">Miami Beach</a></li>
+              <li><a href="areas/fort-lauderdale.html">Fort Lauderdale</a></li>
+              <li><a href="areas/boca-raton-palm-beach.html">Boca Raton and Palm Beach</a></li>
+            </ul>
+          </div>
         </div>
       </section>
       <div class="sections_home-footer">
