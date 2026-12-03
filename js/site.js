@@ -29,6 +29,62 @@ var MSD_WEB3FORMS_ACCESS_KEY = "";
 })();
 
 (function () {
+  var UI = {
+    en: {
+      menuOpen: "Open menu",
+      menuClose: "Close menu",
+      formInvalid: "Please check the form and try again.",
+      fieldFallback: "This field",
+      categoryInvalid: "Select at least one product category.",
+      categoryLegend: "Product categories",
+      sendFail: "We couldn't send that just now. ",
+      emailInstead: "Email it instead",
+      orCall: ", or call ",
+      listUnreachable: "We couldn't reach the list just now.",
+      listThanks:
+        "Thank you. You're on the list, and we'll follow up with a free in-home measure and estimate.",
+      listCouldnt: "We couldn't add you just now.",
+      hostedSignup: "Use the hosted sign-up page",
+      success: {
+        estimate:
+          "Thank you. Your estimate request is in. We will follow up at the email or phone you sent. For anything sooner, call 305-951-0485.",
+        trade: "Thank you. Your trade inquiry is in. We will reply with next steps for the project.",
+        swatches:
+          "Thank you. Your swatch request is in. We will mail the samples to the address you sent and write if we need one more detail."
+      }
+    },
+    es: {
+      menuOpen: "Abrir menú",
+      menuClose: "Cerrar menú",
+      formInvalid: "Revise el formulario e inténtelo de nuevo.",
+      fieldFallback: "Este campo",
+      categoryInvalid: "Seleccione al menos una categoría.",
+      categoryLegend: "Categorías de producto",
+      sendFail: "No pudimos enviar el formulario en este momento. ",
+      emailInstead: "Envíelo por correo",
+      orCall: ", o llame al ",
+      listUnreachable: "No pudimos conectar con la lista en este momento.",
+      listThanks:
+        "Gracias. Quedó en la lista y le escribiremos para coordinar una medida y un presupuesto sin costo.",
+      listCouldnt: "No pudimos añadirlo en este momento.",
+      hostedSignup: "Use la página de registro",
+      success: {
+        estimate:
+          "Gracias. Recibimos su solicitud de presupuesto. Le escribiremos al correo o al teléfono que envió. Si lo necesita antes, llame al 305-951-0485.",
+        trade:
+          "Gracias. Recibimos su consulta para el programa trade. Le responderemos con los siguientes pasos del proyecto.",
+        swatches:
+          "Gracias. Recibimos su solicitud de muestras. Las enviaremos a la dirección indicada y le escribiremos si falta algún detalle."
+      }
+    }
+  };
+
+  function ui(key) {
+    var lang = (document.documentElement.getAttribute("lang") || "en").toLowerCase();
+    var pack = lang.indexOf("es") === 0 ? UI.es : UI.en;
+    return pack[key];
+  }
+
   document.querySelectorAll(".work-list_content").forEach(function (content) {
     if (content.querySelector(".work-frame")) return;
     var img = content.querySelector(".work-list_image");
@@ -70,7 +126,7 @@ var MSD_WEB3FORMS_ACCESS_KEY = "";
     menu.classList.toggle("is-open", open);
     hamburger.classList.toggle("is-open", open);
     hamburger.setAttribute("aria-expanded", open ? "true" : "false");
-    hamburger.setAttribute("aria-label", open ? "Close menu" : "Open menu");
+    hamburger.setAttribute("aria-label", open ? ui("menuClose") : ui("menuOpen"));
     document.body.classList.toggle("nav-open", open);
     if (!open) {
       menu.querySelectorAll(".navbar_dropdown.is-open").forEach(function (drop) {
@@ -90,7 +146,7 @@ var MSD_WEB3FORMS_ACCESS_KEY = "";
   if (hamburger && menu) {
     if (!hamburger.hasAttribute("aria-controls")) hamburger.setAttribute("aria-controls", "site-nav");
     if (!hamburger.hasAttribute("aria-expanded")) hamburger.setAttribute("aria-expanded", "false");
-    if (!hamburger.hasAttribute("aria-label")) hamburger.setAttribute("aria-label", "Open menu");
+    if (!hamburger.hasAttribute("aria-label")) hamburger.setAttribute("aria-label", ui("menuOpen"));
     hamburger.addEventListener("click", function () {
       setOpen(!menu.classList.contains("is-open"));
     });
@@ -174,17 +230,31 @@ var MSD_WEB3FORMS_ACCESS_KEY = "";
     if (!status.hasAttribute("tabindex")) status.setAttribute("tabindex", "-1");
   }
 
+  function validityText(invalid) {
+    var lang = (document.documentElement.getAttribute("lang") || "en").toLowerCase();
+    if (lang.indexOf("es") !== 0) return invalid.validationMessage || "";
+    var state = invalid.validity;
+    if (!state) return "";
+    if (state.valueMissing) return "Complete este campo.";
+    if (state.typeMismatch && invalid.type === "email") return "Escriba un correo válido.";
+    if (state.typeMismatch) return "Use un formato válido.";
+    if (state.patternMismatch) return "Use el formato indicado.";
+    if (state.tooLong) return "El texto es demasiado largo.";
+    if (state.customError) return invalid.validationMessage || ui("categoryInvalid");
+    return "Revise este campo.";
+  }
+
   function fieldMessage(form) {
     var invalid = form.querySelector("input:invalid, select:invalid, textarea:invalid");
-    if (!invalid) return "Please check the form and try again.";
+    if (!invalid) return ui("formInvalid");
     var label = invalid.id ? form.querySelector('label[for="' + invalid.id + '"]') : null;
     var name = label ? label.textContent.replace(/\s+/g, " ").trim() : "";
     if (!name && invalid.name === "Product categories") {
       var legend = invalid.closest("fieldset") && invalid.closest("fieldset").querySelector("legend");
-      name = legend ? legend.textContent.replace(/\s+/g, " ").trim() : "Product categories";
+      name = legend ? legend.textContent.replace(/\s+/g, " ").trim() : ui("categoryLegend");
     }
-    if (!name) name = "This field";
-    return name + ": " + (invalid.validationMessage || "Please check this field.");
+    if (!name) name = ui("fieldFallback");
+    return name + ": " + (validityText(invalid) || ui("formInvalid"));
   }
 
   function showFormError(form, status) {
@@ -208,14 +278,10 @@ var MSD_WEB3FORMS_ACCESS_KEY = "";
     );
   }
 
-  var FORM_SUCCESS = {
-    estimate:
-      "Thank you. Your estimate request is in. We will follow up at the email or phone you sent. For anything sooner, call 305-951-0485.",
-    trade:
-      "Thank you. Your trade inquiry is in. We will reply with next steps for the project.",
-    swatches:
-      "Thank you. Your swatch request is in. We will mail the samples to the address you sent and write if we need one more detail."
-  };
+  function formSuccess(kind) {
+    var messages = ui("success");
+    return messages[kind] || messages.estimate;
+  }
 
   function trackConversion(detail) {
     if (typeof window.msdTrack === "function") {
@@ -301,7 +367,7 @@ var MSD_WEB3FORMS_ACCESS_KEY = "";
 
   function showThanks(form, status) {
     var kind = formKind(form);
-    var message = FORM_SUCCESS[kind] || FORM_SUCCESS.estimate;
+    var message = formSuccess(kind);
     showStatus(status, true, function (node) {
       node.appendChild(document.createTextNode(message));
     });
@@ -310,12 +376,12 @@ var MSD_WEB3FORMS_ACCESS_KEY = "";
 
   function showFallback(form, status) {
     showStatus(status, false, function (node) {
-      node.appendChild(document.createTextNode("We couldn't send that just now. "));
+      node.appendChild(document.createTextNode(ui("sendFail")));
       var mail = document.createElement("a");
       mail.href = mailtoHref(form);
-      mail.textContent = "Email it instead";
+      mail.textContent = ui("emailInstead");
       node.appendChild(mail);
-      node.appendChild(document.createTextNode(", or call "));
+      node.appendChild(document.createTextNode(ui("orCall")));
       var phone = document.createElement("a");
       phone.href = "tel:+13059510485";
       phone.textContent = "305-951-0485";
@@ -339,7 +405,7 @@ var MSD_WEB3FORMS_ACCESS_KEY = "";
     if (!boxes.length) return;
     var any = false;
     for (var i = 0; i < boxes.length; i++) if (boxes[i].checked) any = true;
-    var message = any ? "" : "Select at least one product category.";
+    var message = any ? "" : ui("categoryInvalid");
     for (var j = 0; j < boxes.length; j++) boxes[j].setCustomValidity(message);
   }
 
@@ -426,7 +492,7 @@ var MSD_WEB3FORMS_ACCESS_KEY = "";
       status.appendChild(document.createTextNode(" "));
       var link = document.createElement("a");
       link.href = listFallback;
-      link.textContent = "Use the hosted sign-up page";
+      link.textContent = ui("hostedSignup");
       status.appendChild(link);
       status.appendChild(document.createTextNode("."));
     }
@@ -484,7 +550,7 @@ var MSD_WEB3FORMS_ACCESS_KEY = "";
       var button = form.querySelector('[type="submit"]');
       var action = form.getAttribute("action") || "";
       if (action.indexOf("/subscribe/post?") === -1) {
-        showListStatus(status, false, "We couldn't reach the list just now.");
+        showListStatus(status, false, ui("listUnreachable"));
         return;
       }
 
@@ -508,15 +574,14 @@ var MSD_WEB3FORMS_ACCESS_KEY = "";
           showListStatus(
             status,
             true,
-            msg ||
-              "Thank you. You're on the list, and we'll follow up with a free in-home measure and estimate."
+            msg || ui("listThanks")
           );
           form.classList.add("is-done");
           form.reset();
           if (status && typeof status.focus === "function") status.focus();
           return;
         }
-        showListStatus(status, false, msg || "We couldn't add you just now.");
+        showListStatus(status, false, msg || ui("listCouldnt"));
       }
 
       if (button) button.disabled = true;
@@ -528,7 +593,7 @@ var MSD_WEB3FORMS_ACCESS_KEY = "";
         loadListJsonp(endpoint(action), 8000, function (err2, data2) {
           if (err2) {
             if (button) button.disabled = false;
-            showListStatus(status, false, "We couldn't reach the list just now.");
+            showListStatus(status, false, ui("listUnreachable"));
             return;
           }
           handle(data2);

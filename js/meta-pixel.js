@@ -5,9 +5,11 @@
    tag and does not send a hit. Do not put placeholders (GTM-XXXX, YOUR_ID)
    in these strings.
 
-   Use GTM_CONTAINER_ID or GOOGLE_TAG_ID, not both, unless you intend two
-   Google hits. A GTM GA4 tag on All Pages already records the page view, so
-   do not add a second GA4 tag that fires on the dataLayer "page_view" event.
+   GOOGLE_TAG_ID is the live GA4 measurement ID. gtag.js loads on every page,
+   config sends page_view, and lead, swatch, trade, and phone/WhatsApp
+   contact events call gtag as well. Leave GTM_CONTAINER_ID empty unless the
+   container is meant to replace this tag. A GTM GA4 tag on All Pages already
+   records the page view, so do not run both or the page_view hit doubles.
 
    LinkedIn conversion IDs are optional. The partner ID alone loads the
    Insight tag for retargeting. A conversion fires only when its ID is set. */
@@ -15,7 +17,7 @@
   var META_PIXEL_ID = "1165271472537261";
 
   var GTM_CONTAINER_ID = "";
-  var GOOGLE_TAG_ID = "";
+  var GOOGLE_TAG_ID = "G-GTSHXC4N0L";
   var LINKEDIN_PARTNER_ID = "";
   var PINTEREST_TAG_ID = "";
 
