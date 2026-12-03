@@ -1,5 +1,18 @@
-/* Every public page loads this file. The Meta Pixel lives in meta-pixel.js
-   so the HTML documents stay untouched. A failure here must not block the UI below. */
+/* Every public page loads this file. Tracking lives in meta-pixel.js.
+   Lead forms post to MSD_FORM_ENDPOINT, directly under this comment.
+
+   Default is FormSubmit AJAX, which emails hhospitalityco@gmail.com.
+   Confirm the first FormSubmit activation email before later leads deliver.
+
+   Swap MSD_FORM_ENDPOINT to move providers. Leave it empty to skip the
+   network post and show the email fallback instead.
+   - Formspree:  "https://formspree.io/f/xxxxxxxx"
+   - Web3Forms:  "https://api.web3forms.com/submit"
+     and set MSD_WEB3FORMS_ACCESS_KEY to the access key. */
+var MSD_FORM_ENDPOINT = "https://formsubmit.co/ajax/hhospitalityco@gmail.com";
+var MSD_WEB3FORMS_ACCESS_KEY = "";
+
+/* The Meta Pixel loader stays above the UI. A failure here must not block it. */
 (function () {
   try {
     if (window.__msdMetaPixelLoader) return;
@@ -162,10 +175,15 @@
   }
 
   function fieldMessage(form) {
-    var invalid = form.querySelector(":invalid");
+    var invalid = form.querySelector("input:invalid, select:invalid, textarea:invalid");
     if (!invalid) return "Please check the form and try again.";
     var label = invalid.id ? form.querySelector('label[for="' + invalid.id + '"]') : null;
-    var name = label ? label.textContent.replace(/\s+/g, " ").trim() : "This field";
+    var name = label ? label.textContent.replace(/\s+/g, " ").trim() : "";
+    if (!name && invalid.name === "Product categories") {
+      var legend = invalid.closest("fieldset") && invalid.closest("fieldset").querySelector("legend");
+      name = legend ? legend.textContent.replace(/\s+/g, " ").trim() : "Product categories";
+    }
+    if (!name) name = "This field";
     return name + ": " + (invalid.validationMessage || "Please check this field.");
   }
 
@@ -190,41 +208,202 @@
     );
   }
 
+  var FORM_SUCCESS = {
+    estimate:
+      "Thank you. Your estimate request is in. We will follow up at the email or phone you sent. For anything sooner, call 305-951-0485.",
+    trade:
+      "Thank you. Your trade inquiry is in. We will reply with next steps for the project.",
+    swatches:
+      "Thank you. Your swatch request is in. We will mail the samples to the address you sent and write if we need one more detail."
+  };
+
+  function trackConversion(detail) {
+    if (typeof window.msdTrack === "function") {
+      window.msdTrack(detail);
+      return;
+    }
+    window.__msdTrackQueue = window.__msdTrackQueue || [];
+    window.__msdTrackQueue.push(detail);
+  }
+
+  function formKind(form) {
+    return form.getAttribute("data-form-kind") || "";
+  }
+
+  function emailValue(form) {
+    var field = form.querySelector('input[type="email"]');
+    return field ? String(field.value).trim() : "";
+  }
+
+  function appendField(payload, key, value) {
+    var text = String(value).trim();
+    if (!text || key.charAt(0) === "_") return;
+    if (payload[key]) payload[key] += ", " + text;
+    else payload[key] = text;
+  }
+
+  function payloadFromForm(form) {
+    var payload = {};
+    new FormData(form).forEach(function (value, key) {
+      appendField(payload, key, value);
+    });
+    payload._subject = form.getAttribute("data-subject") || "Website request — The Hospitality House Co.";
+    payload._template = "table";
+    payload._captcha = "false";
+    payload.Page = window.location.href;
+    var reply = emailValue(form);
+    if (reply) payload._replyto = reply;
+    var endpoint = String(MSD_FORM_ENDPOINT || "").trim();
+    if (endpoint.indexOf("web3forms.com") !== -1 && MSD_WEB3FORMS_ACCESS_KEY) {
+      payload.access_key = MSD_WEB3FORMS_ACCESS_KEY;
+      payload.subject = payload._subject;
+    }
+    return payload;
+  }
+
+  function honeypotTripped(form) {
+    var trap = form.querySelector('input[name="_honey"], input[name="_gotcha"]');
+    return !!(trap && String(trap.value).trim());
+  }
+
+  function mailtoHref(form) {
+    var to = form.getAttribute("data-mailto") || "hhospitalityco@gmail.com";
+    var subject = form.getAttribute("data-subject") || "Website request — The Hospitality House Co.";
+    var lines = [];
+    new FormData(form).forEach(function (value, key) {
+      if (key.charAt(0) === "_") return;
+      var text = String(value).trim();
+      if (!text) return;
+      lines.push(key + ": " + text);
+    });
+    lines.push("");
+    lines.push("Sent from " + window.location.href);
+    return (
+      "mailto:" +
+      to +
+      "?subject=" +
+      encodeURIComponent(subject) +
+      "&body=" +
+      encodeURIComponent(lines.join("\n"))
+    );
+  }
+
+  function showStatus(status, ok, build) {
+    if (!status) return;
+    prepareStatus(status);
+    status.hidden = false;
+    status.classList.toggle("is-error", !ok);
+    status.classList.toggle("is-success", ok);
+    status.replaceChildren();
+    build(status);
+    if (typeof status.focus === "function") status.focus();
+  }
+
+  function showThanks(form, status) {
+    var kind = formKind(form);
+    var message = FORM_SUCCESS[kind] || FORM_SUCCESS.estimate;
+    showStatus(status, true, function (node) {
+      node.appendChild(document.createTextNode(message));
+    });
+    form.classList.add("is-done");
+  }
+
+  function showFallback(form, status) {
+    showStatus(status, false, function (node) {
+      node.appendChild(document.createTextNode("We couldn't send that just now. "));
+      var mail = document.createElement("a");
+      mail.href = mailtoHref(form);
+      mail.textContent = "Email it instead";
+      node.appendChild(mail);
+      node.appendChild(document.createTextNode(", or call "));
+      var phone = document.createElement("a");
+      phone.href = "tel:+13059510485";
+      phone.textContent = "305-951-0485";
+      node.appendChild(phone);
+      node.appendChild(document.createTextNode("."));
+    });
+  }
+
+  function endpointAccepts(endpoint, data, responseOk) {
+    if (!data || typeof data !== "object") return responseOk;
+    if (endpoint.indexOf("formsubmit.co") !== -1) {
+      return data.success === true || data.success === "true";
+    }
+    if (endpoint.indexOf("web3forms.com") !== -1) return data.success === true;
+    if (endpoint.indexOf("formspree.io") !== -1) return responseOk && !data.error;
+    return responseOk;
+  }
+
+  function prepareCategories(form) {
+    var boxes = form.querySelectorAll('input[name="Product categories"]');
+    if (!boxes.length) return;
+    var any = false;
+    for (var i = 0; i < boxes.length; i++) if (boxes[i].checked) any = true;
+    var message = any ? "" : "Select at least one product category.";
+    for (var j = 0; j < boxes.length; j++) boxes[j].setCustomValidity(message);
+  }
+
   document.querySelectorAll("form[data-mailto]").forEach(function (form) {
     var status = form.querySelector(".form-mailto-status");
-    var successHtml = status ? status.innerHTML : "";
+    var button = form.querySelector('[type="submit"]');
     prepareStatus(status);
     watchInvalid(form, status);
+    form.addEventListener("change", function (event) {
+      if (event.target && event.target.name === "Product categories") prepareCategories(form);
+    });
     form.addEventListener("submit", function (event) {
       event.preventDefault();
+      prepareCategories(form);
       if (typeof form.reportValidity === "function" && !form.checkValidity()) {
         showFormError(form, status);
         return;
       }
-      var to = form.getAttribute("data-mailto");
-      var subject = form.getAttribute("data-subject") || "Estimate request";
-      var lines = [];
-      new FormData(form).forEach(function (value, key) {
-        var text = String(value).trim();
-        if (!text) return;
-        lines.push(key + ": " + text);
-      });
-      lines.push("");
-      lines.push("Sent from " + window.location.href);
-      var href =
-        "mailto:" +
-        to +
-        "?subject=" +
-        encodeURIComponent(subject) +
-        "&body=" +
-        encodeURIComponent(lines.join("\n"));
-      if (status) {
-        status.classList.remove("is-error");
-        status.innerHTML = successHtml;
-        status.hidden = false;
-        if (typeof status.focus === "function") status.focus();
+      if (honeypotTripped(form)) {
+        showThanks(form, status);
+        return;
       }
-      window.location.href = href;
+      var endpoint = String(MSD_FORM_ENDPOINT || "").trim();
+      if (!endpoint) {
+        showFallback(form, status);
+        return;
+      }
+      if (button) button.disabled = true;
+      var controller = typeof AbortController === "function" ? new AbortController() : null;
+      var timer = window.setTimeout(function () {
+        if (controller) controller.abort();
+      }, 12000);
+      fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Accept: "application/json" },
+        body: JSON.stringify(payloadFromForm(form)),
+        signal: controller ? controller.signal : undefined
+      })
+        .then(function (response) {
+          return response.json().catch(function () {
+            return {};
+          }).then(function (data) {
+            return { ok: response.ok, data: data };
+          });
+        })
+        .then(function (result) {
+          window.clearTimeout(timer);
+          if (button) button.disabled = false;
+          if (!endpointAccepts(endpoint, result.data, result.ok)) {
+            showFallback(form, status);
+            return;
+          }
+          showThanks(form, status);
+          trackConversion({
+            kind: "lead",
+            lead_type: formKind(form) || "estimate",
+            form_id: form.id || ""
+          });
+        })
+        .catch(function () {
+          window.clearTimeout(timer);
+          if (button) button.disabled = false;
+          showFallback(form, status);
+        });
     });
   });
 

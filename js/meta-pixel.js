@@ -1,22 +1,88 @@
-/* Meta Pixel for The Hospitality House Co. (dataset "The Hospitality House Co.").
-   Loaded by js/site.js. Every public page includes that file, so this is the
-   only install — no per-page snippet and no second fbq('init').
+/* Tracking for The Hospitality House Co.
+   Loaded by js/site.js on every public page. This is the only install.
 
-   Google tag: set GOOGLE_TAG_ID to a real GA4 (G-…) or Google Ads (AW-…) ID.
-   Leave it empty until then. An empty value does not load gtag.js and does
-   not send a hit. */
+   Paste real IDs into the slots below. An empty string does not load that
+   tag and does not send a hit. Do not put placeholders (GTM-XXXX, YOUR_ID)
+   in these strings.
+
+   Use GTM_CONTAINER_ID or GOOGLE_TAG_ID, not both, unless you intend two
+   Google hits. A GTM GA4 tag on All Pages already records the page view, so
+   do not add a second GA4 tag that fires on the dataLayer "page_view" event.
+
+   LinkedIn conversion IDs are optional. The partner ID alone loads the
+   Insight tag for retargeting. A conversion fires only when its ID is set. */
 (function () {
   var META_PIXEL_ID = "1165271472537261";
 
-  // Paste Natalie's measurement ID here when she has one, for example the
-  // value from GA4 Admin or Google Ads. Do not put a placeholder in this string.
+  var GTM_CONTAINER_ID = "";
   var GOOGLE_TAG_ID = "";
+  var LINKEDIN_PARTNER_ID = "";
+  var PINTEREST_TAG_ID = "";
 
-  function track(eventName, params) {
+  var LINKEDIN_CONVERSION_IDS = {
+    lead: "",
+    swatch_request: "",
+    trade_inquiry: "",
+    contact: ""
+  };
+
+  function configuredId(value, pattern) {
+    if (typeof value !== "string") return "";
+    var id = value.trim();
+    if (!id || !pattern.test(id)) return "";
+    if (/X{3,}/i.test(id)) return "";
+    if (/placeholder|your[_-]?id|todo|changeme/i.test(id)) return "";
+    return id;
+  }
+
+  function pushDataLayer(eventName, params) {
+    window.dataLayer = window.dataLayer || [];
+    var payload = { event: eventName };
+    if (params) {
+      for (var key in params) {
+        if (Object.prototype.hasOwnProperty.call(params, key) && params[key] !== "") {
+          payload[key] = params[key];
+        }
+      }
+    }
+    window.dataLayer.push(payload);
+  }
+
+  function meta(eventName, params, custom) {
     try {
       if (typeof window.fbq !== "function") return;
-      if (params) window.fbq("track", eventName, params);
-      else window.fbq("track", eventName);
+      var args = [custom ? "trackCustom" : "track", eventName];
+      if (params) args.push(params);
+      window.fbq.apply(window, args);
+    } catch (err) {
+      if (window.console && console.error) console.error(err);
+    }
+  }
+
+  function gtagEvent(eventName, params) {
+    try {
+      if (typeof window.gtag !== "function") return;
+      window.gtag("event", eventName, params || {});
+    } catch (err) {
+      if (window.console && console.error) console.error(err);
+    }
+  }
+
+  function pinterest(eventName, params) {
+    try {
+      if (typeof window.pintrk !== "function") return;
+      if (params) window.pintrk("track", eventName, params);
+      else window.pintrk("track", eventName);
+    } catch (err) {
+      if (window.console && console.error) console.error(err);
+    }
+  }
+
+  function linkedIn(slot) {
+    try {
+      var id = configuredId(LINKEDIN_CONVERSION_IDS[slot] || "", /^\d{4,12}$/);
+      if (!id || typeof window.lintrk !== "function") return;
+      window.lintrk("track", { conversion_id: Number(id) });
     } catch (err) {
       if (window.console && console.error) console.error(err);
     }
@@ -75,19 +141,20 @@
     window.__msdMetaPixelId = META_PIXEL_ID;
   }
 
-  function googleTagIdIsReal(tagId) {
-    if (typeof tagId !== "string") return false;
-    var id = tagId.trim();
-    if (!/^(?:G|AW)-[A-Z0-9]+$/i.test(id)) return false;
-    if (/^(?:G|AW)-X+$/i.test(id)) return false;
-    return true;
+  function installGtm(containerId) {
+    if (window.__msdGtmId === containerId) return;
+    window.__msdGtmId = containerId;
+    window.dataLayer = window.dataLayer || [];
+    window.dataLayer.push({ "gtm.start": new Date().getTime(), event: "gtm.js" });
+    var script = document.createElement("script");
+    script.async = true;
+    script.src = "https://www.googletagmanager.com/gtm.js?id=" + encodeURIComponent(containerId);
+    (document.head || document.documentElement).appendChild(script);
   }
 
   function installGoogleTag(tagId) {
-    if (!googleTagIdIsReal(tagId)) return;
-    var id = tagId.trim();
-    if (window.__msdGoogleTagId === id) return;
-    window.__msdGoogleTagId = id;
+    if (window.__msdGoogleTagId === tagId) return;
+    window.__msdGoogleTagId = tagId;
     window.dataLayer = window.dataLayer || [];
     if (typeof window.gtag !== "function") {
       window.gtag = function () {
@@ -95,12 +162,108 @@
       };
     }
     window.gtag("js", new Date());
-    window.gtag("config", id);
+    window.gtag("config", tagId);
     var script = document.createElement("script");
     script.async = true;
-    script.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(id);
+    script.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(tagId);
     (document.head || document.documentElement).appendChild(script);
   }
+
+  function installLinkedIn(partnerId) {
+    if (window.__msdLinkedInId === partnerId) return;
+    window.__msdLinkedInId = partnerId;
+    window._linkedin_partner_id = partnerId;
+    window._linkedin_data_partner_ids = window._linkedin_data_partner_ids || [];
+    window._linkedin_data_partner_ids.push(partnerId);
+    if (typeof window.lintrk !== "function") {
+      window.lintrk = function (a, b) {
+        window.lintrk.q.push([a, b]);
+      };
+      window.lintrk.q = [];
+    }
+    var script = document.createElement("script");
+    script.async = true;
+    script.src = "https://snap.licdn.com/li.lms-analytics/insight.min.js";
+    (document.head || document.documentElement).appendChild(script);
+  }
+
+  function installPinterest(tagId) {
+    if (window.__msdPinterestId === tagId) return;
+    window.__msdPinterestId = tagId;
+    if (typeof window.pintrk !== "function") {
+      window.pintrk = function () {
+        window.pintrk.queue.push(Array.prototype.slice.call(arguments));
+      };
+      window.pintrk.queue = [];
+      window.pintrk.version = "3.0";
+      var script = document.createElement("script");
+      script.async = true;
+      script.src = "https://s.pinimg.com/ct/core.js";
+      (document.head || document.documentElement).appendChild(script);
+    }
+    window.pintrk("load", tagId);
+    window.pintrk("page");
+  }
+
+  function recordPageView() {
+    if (window.__msdPageView) return;
+    window.__msdPageView = true;
+    pushDataLayer("page_view", {
+      page_location: window.location.href,
+      page_path: window.location.pathname + window.location.search,
+      page_title: document.title
+    });
+  }
+
+  function trackContact(method) {
+    var params = { content_name: method, method: method };
+    meta("Contact", { content_name: method });
+    pushDataLayer("contact", params);
+    gtagEvent("contact", { method: method });
+    pinterest("custom", { event_name: "Contact", method: method });
+    linkedIn("contact");
+  }
+
+  function trackLead(detail) {
+    var type = (detail && detail.lead_type) || "estimate";
+    var formId = (detail && detail.form_id) || "";
+    var content = { content_name: type, content_category: type };
+    meta("Lead", content);
+    var layerParams = { lead_type: type, form_id: formId, content_name: type };
+    if (type === "swatches") {
+      meta("SwatchRequest", layerParams, true);
+      pushDataLayer("swatch_request", layerParams);
+      gtagEvent("swatch_request", layerParams);
+      pinterest("lead", { lead_type: "swatches" });
+      linkedIn("swatch_request");
+      return;
+    }
+    if (type === "trade") {
+      meta("TradeInquiry", layerParams, true);
+      pushDataLayer("trade_inquiry", layerParams);
+      gtagEvent("trade_inquiry", layerParams);
+      pinterest("lead", { lead_type: "trade" });
+      linkedIn("trade_inquiry");
+      return;
+    }
+    pushDataLayer("generate_lead", layerParams);
+    gtagEvent("generate_lead", layerParams);
+    pinterest("lead", { lead_type: type });
+    linkedIn("lead");
+  }
+
+  window.msdTrack = function (detail) {
+    try {
+      if (!detail) return;
+      if (detail.kind === "contact") {
+        trackContact(detail.method || "phone");
+        return;
+      }
+      trackLead(detail);
+    } catch (err) {
+      if (window.console && console.error) console.error(err);
+    }
+  };
 
   function phoneDigits(href) {
     return String(href).replace(/\D/g, "");
@@ -126,7 +289,7 @@
       if (!link) return;
       var channel = contactChannel(link.getAttribute("href"));
       if (!channel) return;
-      track("Contact", { content_name: channel });
+      trackContact(channel);
     } catch (err) {
       if (window.console && console.error) console.error(err);
     }
@@ -136,6 +299,7 @@
     if (!form) return "";
     if (form.id === "estimate-form") return "estimate";
     if (form.id === "trade-form") return "trade";
+    if (form.id === "swatch-form") return "swatches";
     if (form.classList && form.classList.contains("list-signup_form")) return "newsletter";
     return "";
   }
@@ -145,7 +309,7 @@
   function armNewsletterLead(form) {
     var status = form.querySelector(".list-signup_status");
     if (!status || typeof MutationObserver !== "function" || !listWatches) {
-      track("Lead", { content_name: "newsletter" });
+      trackLead({ lead_type: "newsletter", form_id: form.id || "newsletter" });
       return;
     }
     var previous = listWatches.get(form);
@@ -156,7 +320,7 @@
       fired = true;
       observer.disconnect();
       listWatches.delete(form);
-      track("Lead", { content_name: "newsletter" });
+      trackLead({ lead_type: "newsletter", form_id: form.id || "newsletter" });
     });
     listWatches.set(form, observer);
     observer.observe(status, {
@@ -170,6 +334,7 @@
     try {
       var form = event.target;
       if (!form || form.nodeName !== "FORM") return;
+      if (form.getAttribute("data-track-on") === "success") return;
       var name = leadName(form);
       if (!name) return;
       if (typeof form.checkValidity === "function" && !form.checkValidity()) return;
@@ -177,7 +342,7 @@
         armNewsletterLead(form);
         return;
       }
-      track("Lead", { content_name: name });
+      trackLead({ lead_type: name, form_id: form.id || "" });
     } catch (err) {
       if (window.console && console.error) console.error(err);
     }
@@ -190,7 +355,22 @@
     document.addEventListener("submit", onSubmit, true);
   }
 
+  recordPageView();
   installPixel();
-  installGoogleTag(GOOGLE_TAG_ID);
+
+  var gtmId = configuredId(GTM_CONTAINER_ID, /^GTM-[A-Z0-9]+$/);
+  var googleId = configuredId(GOOGLE_TAG_ID, /^(?:G|AW)-[A-Z0-9]+$/i);
+  var linkedInId = configuredId(LINKEDIN_PARTNER_ID, /^\d{4,12}$/);
+  var pinterestId = configuredId(PINTEREST_TAG_ID, /^\d{4,15}$/);
+  if (gtmId) installGtm(gtmId);
+  if (googleId) installGoogleTag(googleId);
+  if (linkedInId) installLinkedIn(linkedInId);
+  if (pinterestId) installPinterest(pinterestId);
+
   installListeners();
+
+  if (window.__msdTrackQueue && window.__msdTrackQueue.length) {
+    var queued = window.__msdTrackQueue.splice(0, window.__msdTrackQueue.length);
+    for (var q = 0; q < queued.length; q++) window.msdTrack(queued[q]);
+  }
 })();
