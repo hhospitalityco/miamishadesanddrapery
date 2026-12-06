@@ -3839,12 +3839,26 @@ body {
     outline-color: #fff;
   }
 
+  .conversion-bar a {
+    position: relative;
+  }
+
   .conversion-bar_short {
     display: inline;
   }
 
+  /* Keep the full label available to assistive tech when the short label is showing. */
   .conversion-bar_long {
-    display: none;
+    display: inline !important;
+    position: absolute !important;
+    width: 1px !important;
+    height: 1px !important;
+    padding: 0 !important;
+    margin: -1px !important;
+    overflow: hidden !important;
+    clip: rect(0, 0, 0, 0) !important;
+    white-space: nowrap !important;
+    border: 0 !important;
   }
 
   .conversion-bar a::before {
@@ -4024,5 +4038,296 @@ body {
   .lang-switch a {
     min-width: 2.5rem;
     min-height: 2.5rem;
+  }
+}
+
+/* Holiday promo, book-measure CTA, guides, smart home, warranty.
+   The promo banner is static. Do not animate or marquee it. */
+
+.navbar_cta {
+  min-height: 2.75rem;
+  box-sizing: border-box;
+}
+
+.navbar_actions {
+  flex-wrap: wrap;
+}
+
+.promo-banner {
+  background: #fff;
+  color: #111;
+  border-bottom: 1px solid #111;
+}
+
+.promo-banner[data-promo="off"] {
+  display: none;
+}
+
+.promo-banner_inner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem 1.25rem;
+  align-items: center;
+  justify-content: center;
+  width: min(76rem, 100%);
+  margin: 0 auto;
+  padding: 0.85rem 1.25rem;
+  text-align: center;
+}
+
+.promo-banner p {
+  margin: 0;
+  max-width: 46rem;
+  color: #111;
+  font-family: "Outfit", "Mona Sans", sans-serif;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.promo-banner_cta,
+.smart-teaser_cta {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 2.75rem;
+  min-width: 2.75rem;
+  padding: 0.65rem 1.15rem;
+  border: 1px solid #111;
+  border-radius: 999px;
+  background: #111;
+  color: #fff;
+  font-family: "Outfit", "Mona Sans", sans-serif;
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.08em;
+  line-height: 1.2;
+  text-align: center;
+  text-decoration: none;
+  text-transform: uppercase;
+}
+
+.promo-banner_cta:hover,
+.promo-banner_cta:focus-visible {
+  background: #fff;
+  color: #111;
+}
+
+.home-benefits {
+  background: #fff;
+  color: #111;
+}
+
+.home-benefits_inner {
+  width: min(76rem, 100%);
+  margin: 0 auto;
+  padding: 3.25rem 1.5rem 2.5rem;
+}
+
+.home-benefits h2 {
+  margin: 0 0 1.25rem;
+  color: #111;
+  font-family: Vollkorn, "Cormorant Garamond", serif;
+  font-size: clamp(2rem, 4vw, 3.1rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.08;
+}
+
+.benefit-list {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.85rem 1.75rem;
+  margin: 0 0 1.5rem;
+  padding: 0;
+  list-style: none;
+}
+
+.benefit-list li {
+  margin: 0;
+  padding-top: 0.7rem;
+  border-top: 1px solid #111;
+  color: #1a1a1a;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+
+.benefit-list strong {
+  display: block;
+  margin-bottom: 0.28rem;
+  color: #111;
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.smart-teaser {
+  background: #111;
+  color: #fff;
+}
+
+.smart-teaser_inner {
+  display: grid;
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+  gap: 2rem 2.5rem;
+  align-items: center;
+  width: min(76rem, 100%);
+  margin: 0 auto;
+  padding: 4rem 1.5rem;
+}
+
+.smart-teaser .micro-label {
+  color: #f3f3f1;
+}
+
+.smart-teaser h2 {
+  margin: 0 0 1rem;
+  color: #fff;
+  font-family: Vollkorn, "Cormorant Garamond", serif;
+  font-size: clamp(2.1rem, 4vw, 3.3rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.05;
+}
+
+.smart-teaser p {
+  margin: 0 0 1rem;
+  color: #f7f7f5;
+  font-size: 1.05rem;
+  line-height: 1.65;
+}
+
+.smart-teaser a:not(.smart-teaser_cta) {
+  color: #fff;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.smart-teaser_actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  margin-top: 0.35rem;
+}
+
+.smart-teaser_cta--ghost {
+  background: transparent;
+  color: #fff;
+  border-color: #fff;
+}
+
+.smart-teaser_cta:hover,
+.smart-teaser_cta:focus-visible,
+.smart-teaser_cta--ghost:hover,
+.smart-teaser_cta--ghost:focus-visible {
+  background: #fff;
+  color: #111;
+}
+
+.smart-teaser figure {
+  margin: 0;
+}
+
+.smart-teaser img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.smart-teaser figcaption {
+  margin-top: 0.55rem;
+  color: #f3f3f1;
+  font-size: 0.85rem;
+  line-height: 1.4;
+}
+
+.smart-teaser a:focus-visible {
+  outline: 2px solid #fff;
+  outline-offset: 3px;
+}
+
+.guide-block {
+  display: grid;
+  grid-template-columns: minmax(0, 0.92fr) minmax(0, 1.08fr);
+  gap: 1.25rem 2rem;
+  align-items: start;
+  margin: 0 0 2.75rem;
+  padding-top: 2.25rem;
+  border-top: 1px solid #d9d9d9;
+}
+
+.guide-block h2 {
+  margin: 0 0 0.75rem;
+  color: #111;
+  font-family: Vollkorn, "Cormorant Garamond", serif;
+  font-size: clamp(1.8rem, 3vw, 2.5rem);
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  line-height: 1.12;
+}
+
+.guide-photos {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.guide-photos img,
+.warranty-callout img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.guide-photos figcaption,
+.service-page figcaption {
+  margin-top: 0.45rem;
+  color: #242424;
+  font-size: 0.9rem;
+  line-height: 1.45;
+}
+
+.warranty-callout {
+  margin: 1.5rem 0;
+  padding: 1.25rem 1.35rem;
+  border: 1px solid #111;
+  background: #fff;
+  color: #111;
+}
+
+.warranty-callout h2 {
+  margin-top: 0;
+}
+
+.warranty-callout .somfy-mark {
+  margin-bottom: 0.75rem;
+}
+
+.footer_warranty {
+  margin: 0;
+  color: #242424;
+}
+
+.footer_warranty a {
+  color: #111;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+}
+
+.footer_warranty a:hover,
+.footer_warranty a:focus-visible {
+  color: #000;
+}
+
+@media screen and (max-width: 800px) {
+  .benefit-list,
+  .smart-teaser_inner,
+  .guide-block {
+    grid-template-columns: 1fr;
+  }
+
+  .home-benefits_inner,
+  .smart-teaser_inner {
+    padding-left: 1.25rem;
+    padding-right: 1.25rem;
   }
 }

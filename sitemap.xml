@@ -168,4 +168,27 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://miamishadesanddrapery.com/swatches.html"/>
     <lastmod>2026-12-03</lastmod>
   </url>
+
+  <url>
+    <loc>https://miamishadesanddrapery.com/smart-home.html</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://miamishadesanddrapery.com/guides.html</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://miamishadesanddrapery.com/warranty.html</loc>
+    <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://miamishadesanddrapery.com/warranty.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://miamishadesanddrapery.com/es/garantia.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://miamishadesanddrapery.com/warranty.html"/>
+  </url>
+  <url>
+    <loc>https://miamishadesanddrapery.com/es/garantia.html</loc>
+    <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://miamishadesanddrapery.com/warranty.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://miamishadesanddrapery.com/es/garantia.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://miamishadesanddrapery.com/warranty.html"/>
+  </url>
 </urlset>
