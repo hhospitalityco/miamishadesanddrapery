@@ -191,4 +191,18 @@
     <xhtml:link rel="alternate" hreflang="es" href="https://miamishadesanddrapery.com/es/garantia.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://miamishadesanddrapery.com/warranty.html"/>
   </url>
+  <url>
+    <loc>https://miamishadesanddrapery.com/price-calculator.html</loc>
+    <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://miamishadesanddrapery.com/price-calculator.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://miamishadesanddrapery.com/es/calculadora-de-precios.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://miamishadesanddrapery.com/price-calculator.html"/>
+  </url>
+  <url>
+    <loc>https://miamishadesanddrapery.com/es/calculadora-de-precios.html</loc>
+    <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://miamishadesanddrapery.com/price-calculator.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://miamishadesanddrapery.com/es/calculadora-de-precios.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://miamishadesanddrapery.com/price-calculator.html"/>
+  </url>
 </urlset>
