@@ -133,6 +133,7 @@
               <span>Habitación</span>
               <input class="shade-room" type="text" maxlength="80" required value="Sala" autocomplete="off">
             </label>
+            <p class="shop-help">Póngale nombre a la ventana, como Sala o Recámara, para saber dónde va.</p>
             <div class="measure-grid">
               <label class="shop-field">
                 <span>Ancho</span>
@@ -155,30 +156,39 @@
                 </span>
               </label>
             </div>
+            <p class="shop-help">Mida el ancho del vidrio y sume unas pulgadas más allá de la ventana a cada lado si la persiana va sobre el marco.</p>
+            <p class="shop-help">Mida el alto desde donde va a quedar la parte de arriba hasta donde quiere que pare.</p>
             <fieldset class="shop-choices">
               <legend class="shop-legend">Montaje</legend>
               <label><input class="shade-mount" type="radio" value="inside" checked> Dentro del marco</label>
               <label><input class="shade-mount" type="radio" value="outside"> Sobre el marco</label>
             </fieldset>
+            <p class="shop-help">Dentro queda en el marco. Sobre el marco cubre el marco en la pared.</p>
+            <details class="shop-what"><summary>¿Qué es esto?</summary><p>El montaje interior usa la medida de la abertura. El exterior necesita unas pulgadas extra a cada lado del vidrio.</p></details>
             <fieldset class="shop-choices">
               <legend class="shop-legend">Tela</legend>
               <label><input class="shade-fabric" type="radio" value="light" checked> Filtrado de luz</label>
               <label><input class="shade-fabric" type="radio" value="blackout"> Blackout</label>
             </fieldset>
+            <p class="shop-help">El filtrado deja pasar una luz suave. El blackout tapa casi toda la luz y sirve para recámaras.</p>
             <fieldset class="shop-choices">
               <legend class="shop-legend">Lado del control</legend>
               <label><input class="shade-side" type="radio" value="left" checked> Izquierda</label>
               <label><input class="shade-side" type="radio" value="right"> Derecha</label>
             </fieldset>
+            <p class="shop-help">Elija el lado de la ventana donde va el lazo o el motor.</p>
             <fieldset class="shop-choices">
               <legend class="shop-legend">Accionamiento</legend>
               <label><input class="shade-lift" type="radio" value="manual" checked> Manual</label>
               <label><input class="shade-lift" type="radio" value="motorized"> Motor Somfy</label>
             </fieldset>
+            <p class="shop-help">La manual usa un lazo continuo y un dispositivo de seguridad que viene incluido y hay que instalar. La motorizada Somfy sube con un control y no lleva cordón.</p>
+            <details class="shop-what"><summary>¿Qué es esto?</summary><p>El dispositivo de seguridad sujeta el lazo contra la pared. El motor Somfy necesita un control, salvo que usted ya tenga uno.</p></details>
             <label class="shop-field">
               <span>Cantidad</span>
               <input class="shade-qty" type="number" inputmode="numeric" min="1" max="20" step="1" required value="1">
             </label>
+            <p class="shop-help">Cuántas persianas de este mismo tamaño quiere.</p>
           </fieldset>
         </template>
         <template id="drape-template">
@@ -188,6 +198,7 @@
             <p class="shade-line-price" aria-live="polite"></p>
             <p class="shade-line-note"></p>
             <label class="shop-field"><span>Habitación</span><input class="drape-room" type="text" maxlength="80" required value="Sala" autocomplete="off"></label>
+            <p class="shop-help">Póngale nombre a la ventana para que el taller sepa cuál es.</p>
             <div class="measure-grid">
               <label class="shop-field"><span>Ancho terminado</span><span class="inch-input">
                 <input class="drape-width-whole" type="number" inputmode="numeric" min="0" max="200" step="1" required value="50" aria-label="Ancho terminado en pulgadas enteras">
@@ -200,19 +211,30 @@
                 <span>in</span>
               </span></label>
             </div>
+            <p class="shop-help">Mida el tramo que quiere cubrir y sume unas pulgadas más allá de la ventana a cada lado.</p>
+            <p class="shop-help">Mida hasta el piso. Que roce el piso, que quede a 1 pulgada, o sume una o dos pulgadas para un pequeño charco.</p>
+            <details class="shop-what"><summary>¿Qué es esto?</summary><p>Rozar el piso es que el dobladillo apenas toque. Una pulgada arriba deja limpiar fácil. Un charco deja un poco de tela sobre el piso.</p></details>
             <fieldset class="shop-choices"><legend class="shop-legend">Cabeza</legend>
               <label><input class="drape-header" type="radio" value="pinch" checked> Pliegue pellizco</label>
               <label><input class="drape-header" type="radio" value="grommet"> Ojales</label>
             </fieldset>
+            <p class="shop-help">Pliegue pellizco: pliegues clásicos y a medida, se cuelga de argollas o de una barra traverse (los alfileres vienen incluidos).</p>
+            <p class="shop-help">Ojales: pliegues modernos y limpios que se deslizan en cualquier barra estándar (la barra no está incluida).</p>
+            <p class="shop-help">¿Quiere ripplefold? Necesita un riel especial, así que lo medimos e instalamos. <a href="../contact.html#estimate-form">Pida un presupuesto</a>.</p>
+            <details class="shop-what"><summary>¿Qué es esto?</summary><p>El pliegue pellizco es el look vestido, con alfileres incluidos. Los ojales son más simples y entran en una barra que usted ya tenga.</p></details>
             <fieldset class="shop-choices"><legend class="shop-legend">Forro</legend>
               <label><input class="drape-lining" type="radio" value="unlined"> Sin forro</label>
               <label><input class="drape-lining" type="radio" value="privacy" checked> Forro de privacidad</label>
               <label><input class="drape-lining" type="radio" value="blackout"> Forro blackout</label>
             </fieldset>
+            <p class="shop-help">Sin forro deja pasar la luz. El forro de privacidad tapa la vista y casi toda la luz, y le da cuerpo. El blackout tapa casi toda la luz para recámaras.</p>
+            <details class="shop-what"><summary>¿Qué es esto?</summary><p>El forro es una segunda tela detrás del paño. Es lo que deja un sheer como sheer, o oscurece una recámara.</p></details>
             <fieldset class="shop-choices"><legend class="shop-legend">Holgura</legend>
               <label><input class="drape-fullness" type="radio" value="2" checked> 2x</label>
               <label><input class="drape-fullness" type="radio" value="2.5"> 2.5x</label>
             </fieldset>
+            <p class="shop-help">Es cuánta tela hay por el ancho. 2x es lo normal. 2.5x se ve más rico.</p>
+            <details class="shop-what"><summary>¿Qué es esto?</summary><p>Más holgura significa más tela en cada pliegue, así el paño se ve más lleno cuando está cerrado.</p></details>
             <fieldset class="shop-choices swatch-grid"><legend class="shop-legend">Tela de la casa</legend>
               <label class="swatch-choice"><input class="drape-fabric" type="radio" value="oatmeal"><i class="swatch-chip" style="--chip:#c4b49a"></i><span>Lino avena</span></label>
               <label class="swatch-choice"><input class="drape-fabric" type="radio" value="ivory"><i class="swatch-chip" style="--chip:#f3efe4"></i><span>Lino marfil</span></label>
@@ -223,8 +245,10 @@
               <label class="swatch-choice"><input class="drape-fabric" type="radio" value="champagne"><i class="swatch-chip" style="--chip:#c4a574"></i><span>Terciopelo champaña</span></label>
               <label class="swatch-choice"><input class="drape-fabric" type="radio" value="charcoal"><i class="swatch-chip" style="--chip:#3a3a3a"></i><span>Terciopelo carbón</span></label>
             </fieldset>
+            <p class="shop-help">El nivel 1, linos y el sheer, es ligero para el día a día. El nivel 2 es tela performance que aguanta el sol. El nivel 3 es terciopelo, más pesado y de vestir.</p>
             <p class="shop-swatch-note">Las fotos de muestras van pronto. Estos cuadros son un reemplazo del color.</p>
             <label class="shop-field"><span>Cantidad de paños</span><input class="drape-qty" type="number" inputmode="numeric" min="1" max="20" step="1" required value="1"></label>
+            <p class="shop-help">Use 1 para un solo paño, o 2 para un par que se abre al centro.</p>
           </fieldset>
         </template>
 
@@ -237,6 +261,11 @@
                 <button type="button" class="shop-tab" id="tab-drapery" role="tab" aria-controls="panel-drapery" aria-selected="false">Cortinas</button>
               </div>
               <div id="panel-shades" role="tabpanel">
+              <ol class="shop-steps" aria-label="Cómo se pide">
+                <li><span class="shop-steps_num">1</span><strong>Mida</strong><p>Use una cinta y anote la medida al octavo de pulgada.</p></li>
+                <li><span class="shop-steps_num">2</span><strong>Elija</strong><p>Escoja montaje, tela y accionamiento, y vea el precio.</p></li>
+                <li><span class="shop-steps_num">3</span><strong>Envíe el pedido</strong><p>Confirmamos y mandamos el enlace de pago en 1 día hábil, y enviamos la persiana desde Miami.</p></li>
+              </ol>
               <h2>Arme su persiana</h2>
               <p class="shop-intro">El ancho de lanzamiento es de 12 a 84 pulgadas. Escriba pulgadas y octavos. Una persiana de 36 por 60, filtrado de luz y manual, cuesta $199 antes del envío.</p>
               <div id="shade-list"></div>
@@ -247,8 +276,14 @@
                 <input id="has-remote" name="Already has a Somfy remote" type="checkbox" value="Yes">
                 <span>Ya tengo un control remoto Somfy. El motor de las persianas motorizadas sale en $495 en vez de $595.</span>
               </label>
+              <p class="shop-help">Márquelo solo si ya tiene un control Somfy. El precio del motor baja.</p>
               </div>
               <div id="panel-drapery" role="tabpanel" hidden>
+                <ol class="shop-steps" aria-label="Cómo se pide">
+                  <li><span class="shop-steps_num">1</span><strong>Mida</strong><p>Mida el ancho terminado y el largo hasta el piso.</p></li>
+                  <li><span class="shop-steps_num">2</span><strong>Elija</strong><p>Escoja la cabeza, el forro y la tela, y vea el precio.</p></li>
+                  <li><span class="shop-steps_num">3</span><strong>Envíe el pedido</strong><p>Confirmamos y mandamos el enlace de pago en 1 día hábil. Sale en 10 a 14 días hábiles.</p></li>
+                </ol>
                 <h2>Arme su cortina</h2>
                 <p class="shop-intro">Ancho terminado y largo terminado, en pulgadas. Un paño de 50 por 96, pliegue pellizco, tela nivel 2 con forro de privacidad, cuesta $599 antes del envío. Sale en 10 a 14 días hábiles. Más de 120 pulgadas de ancho o 130 de largo es un presupuesto. Llame al <a href="tel:+13059510485">305-951-0485</a>.</p>
                 <div id="drape-list"></div>
