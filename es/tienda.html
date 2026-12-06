@@ -181,11 +181,62 @@
             </label>
           </fieldset>
         </template>
+        <template id="drape-template">
+          <fieldset class="shade-row drape-row">
+            <legend class="shop-legend">Paño <span class="shade-index">1</span></legend>
+            <button type="button" class="shop-text-button drape-remove">Quitar</button>
+            <p class="shade-line-price" aria-live="polite"></p>
+            <p class="shade-line-note"></p>
+            <label class="shop-field"><span>Habitación</span><input class="drape-room" type="text" maxlength="80" required value="Sala" autocomplete="off"></label>
+            <div class="measure-grid">
+              <label class="shop-field"><span>Ancho terminado</span><span class="inch-input">
+                <input class="drape-width-whole" type="number" inputmode="numeric" min="0" max="200" step="1" required value="50" aria-label="Ancho terminado en pulgadas enteras">
+                <select class="drape-width-eighth" aria-label="Ancho terminado en octavos"><option value="0">0</option><option value="1">1/8</option><option value="2">1/4</option><option value="3">3/8</option><option value="4">1/2</option><option value="5">5/8</option><option value="6">3/4</option><option value="7">7/8</option></select>
+                <span>in</span>
+              </span></label>
+              <label class="shop-field"><span>Largo terminado</span><span class="inch-input">
+                <input class="drape-length-whole" type="number" inputmode="numeric" min="0" max="200" step="1" required value="96" aria-label="Largo terminado en pulgadas enteras">
+                <select class="drape-length-eighth" aria-label="Largo terminado en octavos"><option value="0">0</option><option value="1">1/8</option><option value="2">1/4</option><option value="3">3/8</option><option value="4">1/2</option><option value="5">5/8</option><option value="6">3/4</option><option value="7">7/8</option></select>
+                <span>in</span>
+              </span></label>
+            </div>
+            <fieldset class="shop-choices"><legend class="shop-legend">Cabeza</legend>
+              <label><input class="drape-header" type="radio" value="pinch" checked> Pliegue pellizco</label>
+              <label><input class="drape-header" type="radio" value="grommet"> Ojales</label>
+            </fieldset>
+            <fieldset class="shop-choices"><legend class="shop-legend">Forro</legend>
+              <label><input class="drape-lining" type="radio" value="unlined"> Sin forro</label>
+              <label><input class="drape-lining" type="radio" value="privacy" checked> Forro de privacidad</label>
+              <label><input class="drape-lining" type="radio" value="blackout"> Forro blackout</label>
+            </fieldset>
+            <fieldset class="shop-choices"><legend class="shop-legend">Holgura</legend>
+              <label><input class="drape-fullness" type="radio" value="2" checked> 2x</label>
+              <label><input class="drape-fullness" type="radio" value="2.5"> 2.5x</label>
+            </fieldset>
+            <fieldset class="shop-choices swatch-grid"><legend class="shop-legend">Tela de la casa</legend>
+              <label class="swatch-choice"><input class="drape-fabric" type="radio" value="oatmeal"><i class="swatch-chip" style="--chip:#c4b49a"></i><span>Lino avena</span></label>
+              <label class="swatch-choice"><input class="drape-fabric" type="radio" value="ivory"><i class="swatch-chip" style="--chip:#f3efe4"></i><span>Lino marfil</span></label>
+              <label class="swatch-choice"><input class="drape-fabric" type="radio" value="ivory-sheer"><i class="swatch-chip is-sheer" style="--chip:#f7f4ee"></i><span>Sheer marfil</span></label>
+              <label class="swatch-choice"><input class="drape-fabric" type="radio" value="greige" checked><i class="swatch-chip" style="--chip:#b7aa9a"></i><span>Lino performance greige</span></label>
+              <label class="swatch-choice"><input class="drape-fabric" type="radio" value="sand"><i class="swatch-chip" style="--chip:#d8c4a4"></i><span>Lino performance arena</span></label>
+              <label class="swatch-choice"><input class="drape-fabric" type="radio" value="teal"><i class="swatch-chip" style="--chip:#7fafa8"></i><span>Performance verde agua</span></label>
+              <label class="swatch-choice"><input class="drape-fabric" type="radio" value="champagne"><i class="swatch-chip" style="--chip:#c4a574"></i><span>Terciopelo champaña</span></label>
+              <label class="swatch-choice"><input class="drape-fabric" type="radio" value="charcoal"><i class="swatch-chip" style="--chip:#3a3a3a"></i><span>Terciopelo carbón</span></label>
+            </fieldset>
+            <p class="shop-swatch-note">Las fotos de muestras van pronto. Estos cuadros son un reemplazo del color.</p>
+            <label class="shop-field"><span>Cantidad de paños</span><input class="drape-qty" type="number" inputmode="numeric" min="1" max="20" step="1" required value="1"></label>
+          </fieldset>
+        </template>
 
         <form id="shop-order" class="shop-order" action="https://formsubmit.co/hhospitalityco@gmail.com" method="post" data-mailto="hhospitalityco@gmail.com" data-subject="Miami Made Shades order request" data-form-kind="order">
           <p id="shop-return-note" class="shop-return-note" hidden></p>
           <div class="shop-layout">
             <div id="configurator">
+              <div class="shop-tabs" role="tablist" aria-label="Productos">
+                <button type="button" class="shop-tab" id="tab-shades" role="tab" aria-controls="panel-shades" aria-selected="true">Persianas enrollables</button>
+                <button type="button" class="shop-tab" id="tab-drapery" role="tab" aria-controls="panel-drapery" aria-selected="false">Cortinas</button>
+              </div>
+              <div id="panel-shades" role="tabpanel">
               <h2>Arme su persiana</h2>
               <p class="shop-intro">El ancho de lanzamiento es de 12 a 84 pulgadas. Escriba pulgadas y octavos. Una persiana de 36 por 60, filtrado de luz y manual, cuesta $199 antes del envío.</p>
               <div id="shade-list"></div>
@@ -196,12 +247,24 @@
                 <input id="has-remote" name="Already has a Somfy remote" type="checkbox" value="Yes">
                 <span>Ya tengo un control remoto Somfy. El motor de las persianas motorizadas sale en $495 en vez de $595.</span>
               </label>
+              </div>
+              <div id="panel-drapery" role="tabpanel" hidden>
+                <h2>Arme su cortina</h2>
+                <p class="shop-intro">Ancho terminado y largo terminado, en pulgadas. Un paño de 50 por 96, pliegue pellizco, tela nivel 2 con forro de privacidad, cuesta $599 antes del envío. Sale en 10 a 14 días hábiles. Más de 120 pulgadas de ancho o 130 de largo es un presupuesto. Llame al <a href="tel:+13059510485">305-951-0485</a>.</p>
+                <div id="drape-list"></div>
+                <div class="shop-actions"><button type="button" class="shop-text-button" id="add-drape">Agregar otro paño</button></div>
+                <h2 id="how-to-measure-drapery">Cómo medir cortinas</h2>
+                <div class="measure-cards">
+                  <section class="measure-card"><h3>Ancho de la barra</h3><p>Mida la barra de punta a punta, no solo el vidrio. Ese número es el ancho terminado. Si quiere dos paños que se junten al centro, escriba el ancho de un paño y ponga la cantidad en 2.</p></section>
+                  <section class="measure-card"><h3>Largo terminado</h3><p>Pliegue pellizco: mida desde justo debajo de la barra hasta el dobladillo. Ojales: mida desde arriba del ojal hasta el dobladillo. El largo al piso llega al piso. Un pequeño charco suma unas 1 a 2 pulgadas.</p><p>Los alfileres o los ojales vienen incluidos. La barra y las argollas no.</p></section>
+                </div>
+              </div>
             </div>
             <aside class="shop-summary-wrap">
               <div id="shop-summary" aria-live="polite"></div>
             </aside>
             <div class="shop-after">
-
+              <div class="shop-shade-guide">
               <h2 id="how-to-measure">Cómo medir</h2>
               <p>Use una cinta de metal. Mida al octavo de pulgada más cercano. Mida dos veces antes de pedir. El número que escribe es el tamaño que fabricamos.</p>
               <div class="measure-cards">
@@ -247,6 +310,7 @@
               <div class="shop-safety">
                 <p>Las persianas manuales usan un lazo continuo con un dispositivo de tensión de seguridad. El dispositivo viene incluido y hay que instalarlo. Las persianas motorizadas no llevan cordón.</p>
               </div>
+              </div>
 
               <h2 id="checkout">A dónde la enviamos</h2>
               <div class="shop-fields">
@@ -277,8 +341,25 @@
                   <li>La cobertura del motor y del trabajo está en la <a href="../warranty.html">página de garantía</a>. Esa página está en inglés.</li>
                 </ol>
                 <label class="shop-inline-check" for="policy-accept">
-                  <input id="policy-accept" name="Policy accepted" type="checkbox" value="Yes" required>
+                  <input id="policy-accept" name="Policy accepted" type="checkbox" value="Yes">
                   <span>Medí dos veces y entiendo que las persianas a medida se fabrican por encargo y son venta final</span>
+                </label>
+              </div>
+              <div class="shop-policy" id="drapery-policy" hidden>
+                <p>Las cortinas a medida se hacen por encargo. Léalo antes de enviar el pedido.</p>
+                <ol>
+                  <li>Venta final. Cortamos la tela al tamaño que usted envía.</li>
+                  <li>Tiene 24 horas después de pedir para corregir un error de escritura.</li>
+                  <li>El largo terminado puede variar más o menos 1/2 pulgada.</li>
+                  <li>El lote de teñido puede variar de la muestra.</li>
+                  <li>Planche al vapor los paños cuando lleguen.</li>
+                  <li>Si la medida está mal, la rehacemos al costo. Si el error es nuestro, la rehacemos sin costo.</li>
+                  <li>La barra y las argollas no vienen incluidas. Los alfileres o los ojales sí.</li>
+                  <li>Sale en 10 a 14 días hábiles.</li>
+                </ol>
+                <label class="shop-inline-check" for="drapery-policy-accept">
+                  <input id="drapery-policy-accept" name="Drapery policy accepted" type="checkbox" value="Yes">
+                  <span>Medí dos veces y entiendo que las cortinas a medida se fabrican por encargo y son venta final</span>
                 </label>
               </div>
 
@@ -295,6 +376,29 @@
               <noscript><p>Este formulario necesita JavaScript para el precio. Escriba a <a href="mailto:hhospitalityco@gmail.com">hhospitalityco@gmail.com</a> o llame al <a href="tel:+13059510485">305-951-0485</a>.</p></noscript>
             </div>
           </div>
+        </form>
+        <form id="swatch-request" class="shop-swatch-form" hidden action="https://formsubmit.co/hhospitalityco@gmail.com" method="post" data-mailto="hhospitalityco@gmail.com" data-subject="Miami Made Shades free swatch request" data-form-kind="swatches">
+          <h2>Pedir muestras gratis</h2>
+          <p>Elija hasta 4 telas de la casa. Las enviamos por correo. Las fotos de las muestras van pronto.</p>
+          <div class="shop-fields">
+            <label class="shop-field" for="swatch-name"><span>Nombre</span><input id="swatch-name" name="Name" type="text" required maxlength="120" autocomplete="name"></label>
+            <label class="shop-field" for="swatch-email"><span>Correo</span><input id="swatch-email" name="Email" type="email" required maxlength="160" autocomplete="email"></label>
+            <label class="shop-field" for="swatch-address"><span>Dirección</span><input id="swatch-address" name="Address" type="text" required maxlength="200" autocomplete="street-address"></label>
+          </div>
+          <fieldset class="shop-choices swatch-grid">
+            <legend class="shop-legend">Telas</legend>
+            <label class="swatch-choice"><input type="checkbox" name="Swatches" value="Oatmeal linen-look"><i class="swatch-chip" style="--chip:#c4b49a"></i><span>Lino avena</span></label>
+            <label class="swatch-choice"><input type="checkbox" name="Swatches" value="Ivory linen-look"><i class="swatch-chip" style="--chip:#f3efe4"></i><span>Lino marfil</span></label>
+            <label class="swatch-choice"><input type="checkbox" name="Swatches" value="Ivory sheer"><i class="swatch-chip is-sheer" style="--chip:#f7f4ee"></i><span>Sheer marfil</span></label>
+            <label class="swatch-choice"><input type="checkbox" name="Swatches" value="Greige performance linen"><i class="swatch-chip" style="--chip:#b7aa9a"></i><span>Lino performance greige</span></label>
+            <label class="swatch-choice"><input type="checkbox" name="Swatches" value="Sand performance linen"><i class="swatch-chip" style="--chip:#d8c4a4"></i><span>Lino performance arena</span></label>
+            <label class="swatch-choice"><input type="checkbox" name="Swatches" value="Soft teal indoor-outdoor"><i class="swatch-chip" style="--chip:#7fafa8"></i><span>Performance verde agua</span></label>
+            <label class="swatch-choice"><input type="checkbox" name="Swatches" value="Champagne velvet"><i class="swatch-chip" style="--chip:#c4a574"></i><span>Terciopelo champaña</span></label>
+            <label class="swatch-choice"><input type="checkbox" name="Swatches" value="Charcoal velvet"><i class="swatch-chip" style="--chip:#3a3a3a"></i><span>Terciopelo carbón</span></label>
+          </fieldset>
+          <div class="visually-hidden" aria-hidden="true"><label>Sitio de la empresa <input type="text" name="_honey" tabindex="-1" autocomplete="off"></label></div>
+          <p class="form-mailto-status" role="status" aria-live="polite" tabindex="-1" hidden></p>
+          <button type="submit" class="shop-submit">Pedir muestras gratis</button>
         </form>
       </article>
     </main>

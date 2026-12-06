@@ -181,10 +181,82 @@
           </fieldset>
         </template>
 
+        <template id="drape-template">
+          <fieldset class="shade-row drape-row">
+            <legend class="shop-legend">Panel <span class="shade-index">1</span></legend>
+            <button type="button" class="shop-text-button drape-remove">Remove</button>
+            <p class="shade-line-price" aria-live="polite"></p>
+            <p class="shade-line-note"></p>
+            <label class="shop-field">
+              <span>Room</span>
+              <input class="drape-room" type="text" maxlength="80" required value="Living room" autocomplete="off">
+            </label>
+            <div class="measure-grid">
+              <label class="shop-field">
+                <span>Finished width</span>
+                <span class="inch-input">
+                  <input class="drape-width-whole" type="number" inputmode="numeric" min="0" max="200" step="1" required value="50" aria-label="Finished width, whole inches">
+                  <select class="drape-width-eighth" aria-label="Finished width, eighths of an inch">
+                    <option value="0">0</option><option value="1">1/8</option><option value="2">1/4</option><option value="3">3/8</option><option value="4">1/2</option><option value="5">5/8</option><option value="6">3/4</option><option value="7">7/8</option>
+                  </select>
+                  <span>in</span>
+                </span>
+              </label>
+              <label class="shop-field">
+                <span>Finished length</span>
+                <span class="inch-input">
+                  <input class="drape-length-whole" type="number" inputmode="numeric" min="0" max="200" step="1" required value="96" aria-label="Finished length, whole inches">
+                  <select class="drape-length-eighth" aria-label="Finished length, eighths of an inch">
+                    <option value="0">0</option><option value="1">1/8</option><option value="2">1/4</option><option value="3">3/8</option><option value="4">1/2</option><option value="5">5/8</option><option value="6">3/4</option><option value="7">7/8</option>
+                  </select>
+                  <span>in</span>
+                </span>
+              </label>
+            </div>
+            <fieldset class="shop-choices">
+              <legend class="shop-legend">Header</legend>
+              <label><input class="drape-header" type="radio" value="pinch" checked> Pinch pleat</label>
+              <label><input class="drape-header" type="radio" value="grommet"> Grommet</label>
+            </fieldset>
+            <fieldset class="shop-choices">
+              <legend class="shop-legend">Lining</legend>
+              <label><input class="drape-lining" type="radio" value="unlined"> Unlined</label>
+              <label><input class="drape-lining" type="radio" value="privacy" checked> Privacy lined</label>
+              <label><input class="drape-lining" type="radio" value="blackout"> Blackout lined</label>
+            </fieldset>
+            <fieldset class="shop-choices">
+              <legend class="shop-legend">Fullness</legend>
+              <label><input class="drape-fullness" type="radio" value="2" checked> 2x</label>
+              <label><input class="drape-fullness" type="radio" value="2.5"> 2.5x</label>
+            </fieldset>
+            <fieldset class="shop-choices swatch-grid">
+              <legend class="shop-legend">House fabric</legend>
+              <label class="swatch-choice"><input class="drape-fabric" type="radio" value="oatmeal"><i class="swatch-chip" style="--chip:#c4b49a"></i><span>Oatmeal linen-look</span></label>
+              <label class="swatch-choice"><input class="drape-fabric" type="radio" value="ivory"><i class="swatch-chip" style="--chip:#f3efe4"></i><span>Ivory linen-look</span></label>
+              <label class="swatch-choice"><input class="drape-fabric" type="radio" value="ivory-sheer"><i class="swatch-chip is-sheer" style="--chip:#f7f4ee"></i><span>Ivory sheer</span></label>
+              <label class="swatch-choice"><input class="drape-fabric" type="radio" value="greige" checked><i class="swatch-chip" style="--chip:#b7aa9a"></i><span>Greige performance linen</span></label>
+              <label class="swatch-choice"><input class="drape-fabric" type="radio" value="sand"><i class="swatch-chip" style="--chip:#d8c4a4"></i><span>Sand performance linen</span></label>
+              <label class="swatch-choice"><input class="drape-fabric" type="radio" value="teal"><i class="swatch-chip" style="--chip:#7fafa8"></i><span>Soft teal indoor-outdoor</span></label>
+              <label class="swatch-choice"><input class="drape-fabric" type="radio" value="champagne"><i class="swatch-chip" style="--chip:#c4a574"></i><span>Champagne velvet</span></label>
+              <label class="swatch-choice"><input class="drape-fabric" type="radio" value="charcoal"><i class="swatch-chip" style="--chip:#3a3a3a"></i><span>Charcoal velvet</span></label>
+            </fieldset>
+            <p class="shop-swatch-note">Swatch photos coming soon. These chips are stand-ins for the cloth.</p>
+            <label class="shop-field">
+              <span>Quantity of panels</span>
+              <input class="drape-qty" type="number" inputmode="numeric" min="1" max="20" step="1" required value="1">
+            </label>
+          </fieldset>
+        </template>
+
         <form id="shop-order" class="shop-order" action="https://formsubmit.co/hhospitalityco@gmail.com" method="post" data-mailto="hhospitalityco@gmail.com" data-subject="Miami Made Shades order request" data-form-kind="order">
           <p id="shop-return-note" class="shop-return-note" hidden></p>
           <div class="shop-layout">
             <div id="configurator">
+              <div class="shop-tabs" role="tablist" aria-label="Shop products">
+                <button type="button" class="shop-tab" id="tab-shades" role="tab" aria-controls="panel-shades" aria-selected="true">Roller shades</button>
+                <button type="button" class="shop-tab" id="tab-drapery" role="tab" aria-controls="panel-drapery" aria-selected="false">Drapery</button>
+              </div>
+              <div id="panel-shades" role="tabpanel">
               <h2>Build your shade</h2>
               <p class="shop-intro">Width is 12 to 84 inches at launch. Enter inches and eighths. A 36 by 60 light filtering manual shade is $199 before shipping.</p>
               <div id="shade-list"></div>
@@ -195,12 +267,33 @@
                 <input id="has-remote" name="Already has a Somfy remote" type="checkbox" value="Yes">
                 <span>I already have a Somfy remote. Motorized shades are $495 for the motor instead of $595.</span>
               </label>
+              </div>
+              <div id="panel-drapery" role="tabpanel" hidden>
+                <h2>Build your drapery</h2>
+                <p class="shop-intro">Finished width and finished length, in inches. One 50 by 96 pinch pleat panel in a tier 2 privacy fabric is $599 before shipping. Ships in 10 to 14 business days. Wider than 120 inches or longer than 130 inches is a quote. Call <a href="tel:+13059510485">305-951-0485</a>.</p>
+                <div id="drape-list"></div>
+                <div class="shop-actions">
+                  <button type="button" class="shop-text-button" id="add-drape">Add another panel</button>
+                </div>
+                <h2 id="how-to-measure-drapery">How to measure drapery</h2>
+                <div class="measure-cards">
+                  <section class="measure-card">
+                    <h3>Rod width</h3>
+                    <p>Measure the rod from end to end, not just the glass. That number is the finished width. For two panels that meet in the middle, enter the width of one panel and set the quantity to 2.</p>
+                  </section>
+                  <section class="measure-card">
+                    <h3>Finished length</h3>
+                    <p>Pinch pleat: measure from just under the rod to the hem. Grommet: measure from the top of the grommet to the hem. Floor length stops at the floor. A short puddle adds about 1 to 2 inches.</p>
+                    <p>Pins or grommets are included. The rod and the rings are not.</p>
+                  </section>
+                </div>
+              </div>
             </div>
             <aside class="shop-summary-wrap">
               <div id="shop-summary" aria-live="polite"></div>
             </aside>
             <div class="shop-after">
-
+              <div class="shop-shade-guide">
               <h2 id="how-to-measure">How to measure</h2>
               <p>Use a metal tape. Measure to the nearest 1/8 inch. Measure twice before you order. The number you enter is the size we build.</p>
               <div class="measure-cards">
@@ -246,6 +339,7 @@
               <div class="shop-safety">
                 <p>Manual shades use a continuous loop with a safety tension device. The tension device is included and must be installed. Motorized shades are cordless.</p>
               </div>
+              </div>
 
               <h2 id="checkout">Where to ship it</h2>
               <div class="shop-fields">
@@ -276,8 +370,25 @@
                   <li>Motor and workmanship coverage is on the <a href="warranty.html">warranty page</a>.</li>
                 </ol>
                 <label class="shop-inline-check" for="policy-accept">
-                  <input id="policy-accept" name="Policy accepted" type="checkbox" value="Yes" required>
+                  <input id="policy-accept" name="Policy accepted" type="checkbox" value="Yes">
                   <span>I measured twice and understand custom shades are made to order and final sale</span>
+                </label>
+              </div>
+              <div class="shop-policy" id="drapery-policy" hidden>
+                <p>Custom drapery is made to order. Read this before you send the order.</p>
+                <ol>
+                  <li>Final sale. We cut the cloth to the size you send.</li>
+                  <li>You have 24 hours after ordering to fix a typo.</li>
+                  <li>Finished length can vary by plus or minus 1/2 inch.</li>
+                  <li>Dye lots can vary from the swatch.</li>
+                  <li>Steam the panels when they arrive.</li>
+                  <li>If you mismeasure, we can remake at cost. If we make an error, we remake free.</li>
+                  <li>Rods and rings are not included. Pins or grommets are included.</li>
+                  <li>Ships in 10 to 14 business days.</li>
+                </ol>
+                <label class="shop-inline-check" for="drapery-policy-accept">
+                  <input id="drapery-policy-accept" name="Drapery policy accepted" type="checkbox" value="Yes">
+                  <span>I measured twice and understand custom drapery is made to order and final sale</span>
                 </label>
               </div>
 
@@ -294,6 +405,29 @@
               <noscript><p>This price form needs JavaScript. Email <a href="mailto:hhospitalityco@gmail.com">hhospitalityco@gmail.com</a> or call <a href="tel:+13059510485">305-951-0485</a>.</p></noscript>
             </div>
           </div>
+        </form>
+        <form id="swatch-request" class="shop-swatch-form" hidden action="https://formsubmit.co/hhospitalityco@gmail.com" method="post" data-mailto="hhospitalityco@gmail.com" data-subject="Miami Made Shades free swatch request" data-form-kind="swatches">
+          <h2>Request free swatches</h2>
+          <p>Pick up to 4 house fabrics. We mail them. Swatch photos are coming soon.</p>
+          <div class="shop-fields">
+            <label class="shop-field" for="swatch-name"><span>Name</span><input id="swatch-name" name="Name" type="text" required maxlength="120" autocomplete="name"></label>
+            <label class="shop-field" for="swatch-email"><span>Email</span><input id="swatch-email" name="Email" type="email" required maxlength="160" autocomplete="email"></label>
+            <label class="shop-field" for="swatch-address"><span>Address</span><input id="swatch-address" name="Address" type="text" required maxlength="200" autocomplete="street-address"></label>
+          </div>
+          <fieldset class="shop-choices swatch-grid">
+            <legend class="shop-legend">Fabrics</legend>
+            <label class="swatch-choice"><input type="checkbox" name="Swatches" value="Oatmeal linen-look"><i class="swatch-chip" style="--chip:#c4b49a"></i><span>Oatmeal linen-look</span></label>
+            <label class="swatch-choice"><input type="checkbox" name="Swatches" value="Ivory linen-look"><i class="swatch-chip" style="--chip:#f3efe4"></i><span>Ivory linen-look</span></label>
+            <label class="swatch-choice"><input type="checkbox" name="Swatches" value="Ivory sheer"><i class="swatch-chip is-sheer" style="--chip:#f7f4ee"></i><span>Ivory sheer</span></label>
+            <label class="swatch-choice"><input type="checkbox" name="Swatches" value="Greige performance linen"><i class="swatch-chip" style="--chip:#b7aa9a"></i><span>Greige performance linen</span></label>
+            <label class="swatch-choice"><input type="checkbox" name="Swatches" value="Sand performance linen"><i class="swatch-chip" style="--chip:#d8c4a4"></i><span>Sand performance linen</span></label>
+            <label class="swatch-choice"><input type="checkbox" name="Swatches" value="Soft teal indoor-outdoor"><i class="swatch-chip" style="--chip:#7fafa8"></i><span>Soft teal indoor-outdoor</span></label>
+            <label class="swatch-choice"><input type="checkbox" name="Swatches" value="Champagne velvet"><i class="swatch-chip" style="--chip:#c4a574"></i><span>Champagne velvet</span></label>
+            <label class="swatch-choice"><input type="checkbox" name="Swatches" value="Charcoal velvet"><i class="swatch-chip" style="--chip:#3a3a3a"></i><span>Charcoal velvet</span></label>
+          </fieldset>
+          <div class="visually-hidden" aria-hidden="true"><label>Company website <input type="text" name="_honey" tabindex="-1" autocomplete="off"></label></div>
+          <p class="form-mailto-status" role="status" aria-live="polite" tabindex="-1" hidden></p>
+          <button type="submit" class="shop-submit">Request free swatches</button>
         </form>
       </article>
     </main>

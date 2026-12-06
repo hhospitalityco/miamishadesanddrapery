@@ -70,7 +70,9 @@ npx wrangler secret put RESEND_API_KEY
 npm test
 ```
 
-That checks the published examples: 36 x 60 manual light filtering $199, blackout $229, motorized $799, motorized blackout $829. It also checks that this Worker and `js/shop-pricing.js` still match.
+That checks the published shade examples: 36 x 60 manual light filtering $199, blackout $229, motorized $799, motorized blackout $829. It also checks the approved drapery prices for one 50 x 96 pinch pleat panel at 2x fullness, and that this Worker and `js/shop-pricing.js` still match.
+
+Drapery display prices use the approved 50 x 96 table, scaled by finished width and length. A full cost build (fabric yards, labor, lining, Stripe, and a remake allowance, then doubled) landed about $10 to $40 under those approved numbers, so the shop does not charge from that build. 2.5x fullness adds 20 percent. The price then rounds up to the next dollar ending in 9, with a $199 minimum.
 
 ## 6. Deploy
 
