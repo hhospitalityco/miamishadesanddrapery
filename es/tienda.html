@@ -183,7 +183,7 @@
           <div class="shop-layout">
             <div id="configurator">
               <h2>Arme su persiana</h2>
-              <p>El ancho de lanzamiento es de 12 a 84 pulgadas. Escriba pulgadas y octavos. Una persiana de 36 por 60, filtrado de luz y manual, cuesta $199 antes del envío.</p>
+              <p class="shop-intro">El ancho de lanzamiento es de 12 a 84 pulgadas. Escriba pulgadas y octavos. Una persiana de 36 por 60, filtrado de luz y manual, cuesta $199 antes del envío.</p>
               <div id="shade-list"></div>
               <div class="shop-actions">
                 <button type="button" class="shop-text-button" id="add-shade">Agregar otra persiana</button>
@@ -192,6 +192,11 @@
                 <input id="has-remote" name="Already has a Somfy remote" type="checkbox" value="Yes">
                 <span>Ya tengo un control remoto Somfy. El motor de las persianas motorizadas sale en $495 en vez de $595.</span>
               </label>
+            </div>
+            <aside class="shop-summary-wrap">
+              <div id="shop-summary" aria-live="polite"></div>
+            </aside>
+            <div class="shop-after">
 
               <h2 id="how-to-measure">Cómo medir</h2>
               <p>Use una cinta de metal. Mida al octavo de pulgada más cercano. Mida dos veces antes de pedir. El número que escribe es el tamaño que fabricamos.</p>
@@ -239,7 +244,7 @@
                 <p>Las persianas manuales usan un lazo continuo con un dispositivo de tensión de seguridad. El dispositivo viene incluido y hay que instalarlo. Las persianas motorizadas no llevan cordón.</p>
               </div>
 
-              <h2>A dónde la enviamos</h2>
+              <h2 id="checkout">A dónde la enviamos</h2>
               <div class="shop-fields">
                 <label class="shop-field" for="customer-name"><span>Nombre</span><input id="customer-name" name="Name" type="text" required maxlength="120" autocomplete="name"></label>
                 <label class="shop-field" for="customer-email"><span>Correo</span><input id="customer-email" name="Email" type="email" required maxlength="160" autocomplete="email"></label>
@@ -285,9 +290,6 @@
               <button type="submit" class="shop-submit" id="shop-submit">Enviar pedido</button>
               <noscript><p>Este formulario necesita JavaScript para el precio. Escriba a <a href="mailto:hhospitalityco@gmail.com">hhospitalityco@gmail.com</a> o llame al <a href="tel:+13059510485">305-951-0485</a>.</p></noscript>
             </div>
-            <aside class="shop-summary-wrap">
-              <div id="shop-summary" aria-live="polite"></div>
-            </aside>
           </div>
         </form>
       </article>
@@ -313,6 +315,10 @@
         </div>
       </div>
     </footer>
+  </div>
+  <div class="shop-order-bar" id="shop-order-bar">
+    <p class="shop-order-bar_price"><span id="shop-bar-label">Persianas</span> <strong id="shop-bar-total">$199</strong></p>
+    <button type="button" class="shop-order-bar_go" id="shop-order-jump">Pedir</button>
   </div>
   <nav class="conversion-bar mobile-contact-bar" aria-label="Acciones rápidas">
     <a class="conversion-bar_call" href="tel:+13059510485"><span class="conversion-bar_short">Llamar<span class="visually-hidden"> al 305-951-0485</span></span><span class="conversion-bar_long">Llamar al 305-951-0485</span></a>

@@ -7,6 +7,10 @@ var COPY = {
     each: "{price} each, qty {qty}",
     subtotal: "Shades",
     shipping: "Shipping",
+    total: "Total",
+    totalPending: "Add a state",
+    shippingPending: "Pending",
+    order: "Order",
     needState: "Choose a state to see shipping.",
     needSize: "Enter a width and a height.",
     needPolicy: "Confirm the made-to-order policy before sending the order.",
@@ -40,6 +44,10 @@ var COPY = {
     each: "{price} cada una, cant. {qty}",
     subtotal: "Persianas",
     shipping: "Envío",
+    total: "Total",
+    totalPending: "Elija un estado",
+    shippingPending: "Pendiente",
+    order: "Pedir",
     needState: "Elija un estado para ver el envío.",
     needSize: "Escriba el ancho y el alto.",
     needPolicy: "Confirme la política de pedido antes de enviarlo.",
@@ -213,6 +221,7 @@ var COPY = {
         call.appendChild(phone);
         summary.appendChild(call);
       }
+      paintBar(priced);
       return;
     }
 
@@ -231,30 +240,69 @@ var COPY = {
         ", " +
         fabric +
         ", " +
-        lift +
-        ", " +
-        pricing.money(line.lineCents);
+        lift;
+      if (priced.lines.length > 1) item.textContent += ", " + pricing.money(line.lineCents);
       summary.appendChild(item);
     });
 
-    var sub = document.createElement("p");
-    sub.textContent = copy.subtotal + " " + pricing.money(priced.subtotalCents);
-    summary.appendChild(sub);
+    var totals = document.createElement("div");
+    totals.className = "shop-totals";
+    totals.appendChild(totalRow(copy.subtotal, pricing.money(priced.subtotalCents)));
+    totals.appendChild(
+      totalRow(copy.shipping, priced.shippingCents == null ? copy.shippingPending : pricing.money(priced.shippingCents))
+    );
+    totals.appendChild(
+      totalRow(
+        copy.total,
+        priced.totalCents == null ? copy.totalPending : pricing.money(priced.totalCents),
+        priced.totalCents == null ? "is-total" : "is-total is-amount"
+      )
+    );
+    summary.appendChild(totals);
 
-    var ship = document.createElement("p");
-    ship.textContent = priced.shippingCents == null ? copy.needState : copy.shipping + " " + pricing.money(priced.shippingCents);
-    summary.appendChild(ship);
-
-    var total = document.createElement("p");
-    total.className = "shop-total";
-    total.id = "shop-total";
-    total.textContent = priced.totalCents == null ? pricing.money(priced.subtotalCents) : pricing.money(priced.totalCents);
-    summary.appendChild(total);
+    if (priced.shippingCents == null) {
+      var shipNote = document.createElement("p");
+      shipNote.className = "shop-tax-note";
+      shipNote.textContent = copy.needState;
+      summary.appendChild(shipNote);
+    }
 
     var tax = document.createElement("p");
     tax.className = "shop-tax-note";
     tax.textContent = copy.tax;
     summary.appendChild(tax);
+    paintBar(priced);
+  }
+
+  function totalRow(label, value, extra) {
+    var row = document.createElement("div");
+    row.className = "shop-totals_row" + (extra ? " " + extra : "");
+    var name = document.createElement("span");
+    name.textContent = label;
+    var amount = document.createElement("span");
+    if (extra === "is-total") amount.id = "shop-total";
+    amount.textContent = value;
+    row.appendChild(name);
+    row.appendChild(amount);
+    return row;
+  }
+
+  function paintBar(priced) {
+    var label = document.getElementById("shop-bar-label");
+    var amount = document.getElementById("shop-bar-total");
+    if (!label || !amount) return;
+    if (!priced || !priced.ok) {
+      label.textContent = "";
+      amount.textContent = (priced && copy.errors[priced.error]) || copy.needSize;
+      return;
+    }
+    if (priced.totalCents == null) {
+      label.textContent = copy.subtotal;
+      amount.textContent = pricing.money(priced.subtotalCents);
+      return;
+    }
+    label.textContent = copy.total;
+    amount.textContent = pricing.money(priced.totalCents);
   }
 
   function writeHidden(order, priced) {
@@ -427,6 +475,17 @@ var COPY = {
       note.hidden = false;
       note.textContent = copy.canceled;
     }
+  }
+
+  var jump = document.getElementById("shop-order-jump");
+  if (jump) {
+    jump.textContent = copy.order;
+    jump.addEventListener("click", function () {
+      var target = document.getElementById("checkout");
+      if (!target) return;
+      var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      target.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
+    });
   }
 
   if (pricing.config.CHECKOUT_MODE === "stripe" && submitButton) submitButton.textContent = copy.pay;

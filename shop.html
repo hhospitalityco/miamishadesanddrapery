@@ -182,7 +182,7 @@
           <div class="shop-layout">
             <div id="configurator">
               <h2>Build your shade</h2>
-              <p>Width is 12 to 84 inches at launch. Enter inches and eighths. A 36 by 60 light filtering manual shade is $199 before shipping.</p>
+              <p class="shop-intro">Width is 12 to 84 inches at launch. Enter inches and eighths. A 36 by 60 light filtering manual shade is $199 before shipping.</p>
               <div id="shade-list"></div>
               <div class="shop-actions">
                 <button type="button" class="shop-text-button" id="add-shade">Add another shade</button>
@@ -191,6 +191,11 @@
                 <input id="has-remote" name="Already has a Somfy remote" type="checkbox" value="Yes">
                 <span>I already have a Somfy remote. Motorized shades are $495 for the motor instead of $595.</span>
               </label>
+            </div>
+            <aside class="shop-summary-wrap">
+              <div id="shop-summary" aria-live="polite"></div>
+            </aside>
+            <div class="shop-after">
 
               <h2 id="how-to-measure">How to measure</h2>
               <p>Use a metal tape. Measure to the nearest 1/8 inch. Measure twice before you order. The number you enter is the size we build.</p>
@@ -238,7 +243,7 @@
                 <p>Manual shades use a continuous loop with a safety tension device. The tension device is included and must be installed. Motorized shades are cordless.</p>
               </div>
 
-              <h2>Where to ship it</h2>
+              <h2 id="checkout">Where to ship it</h2>
               <div class="shop-fields">
                 <label class="shop-field" for="customer-name"><span>Name</span><input id="customer-name" name="Name" type="text" required maxlength="120" autocomplete="name"></label>
                 <label class="shop-field" for="customer-email"><span>Email</span><input id="customer-email" name="Email" type="email" required maxlength="160" autocomplete="email"></label>
@@ -284,9 +289,6 @@
               <button type="submit" class="shop-submit" id="shop-submit">Request this order</button>
               <noscript><p>This price form needs JavaScript. Email <a href="mailto:hhospitalityco@gmail.com">hhospitalityco@gmail.com</a> or call <a href="tel:+13059510485">305-951-0485</a>.</p></noscript>
             </div>
-            <aside class="shop-summary-wrap">
-              <div id="shop-summary" aria-live="polite"></div>
-            </aside>
           </div>
         </form>
       </article>
@@ -323,6 +325,10 @@
         </div>
       </div>
     </footer>
+  </div>
+  <div class="shop-order-bar" id="shop-order-bar">
+    <p class="shop-order-bar_price"><span id="shop-bar-label">Shades</span> <strong id="shop-bar-total">$199</strong></p>
+    <button type="button" class="shop-order-bar_go" id="shop-order-jump">Order</button>
   </div>
   <nav class="conversion-bar mobile-contact-bar" aria-label="Quick actions">
     <a class="conversion-bar_call" href="tel:+13059510485"><span class="conversion-bar_short">Call<span class="visually-hidden"> 305-951-0485</span></span><span class="conversion-bar_long">Call 305-951-0485</span></a>
