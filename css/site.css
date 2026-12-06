@@ -4331,3 +4331,486 @@ body {
     padding-right: 1.25rem;
   }
 }
+
+/* ------------------------------------------------------------------
+   Roller shade price calculator
+------------------------------------------------------------------- */
+
+.price-teaser {
+  background: #fff;
+  color: #111;
+  border-bottom: 1px solid #e5e5e3;
+}
+
+.price-teaser_inner {
+  width: min(76rem, calc(100% - 2.5rem));
+  margin: 0 auto;
+  padding: 2.25rem 0 2.4rem;
+}
+
+.price-teaser h2 {
+  margin: 0 0 0.65rem;
+  max-width: 16ch;
+  color: #111;
+  font-size: clamp(2.15rem, 5vw, 3.4rem);
+  line-height: 0.95;
+}
+
+.price-teaser p {
+  max-width: 38rem;
+  margin: 0 0 1.15rem;
+  color: #242424;
+}
+
+.price-teaser .navbar_cta {
+  min-height: 44px;
+}
+
+.price-calc h1 {
+  max-width: 14ch;
+  font-size: clamp(2.5rem, 7vw, 4.4rem);
+}
+
+.price-calc_layout {
+  display: grid;
+  gap: 1.25rem;
+  margin-top: 1.5rem;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.price-calc_builder,
+.price-calc_summary,
+.price-calc_window,
+.price-calc_fields,
+.price-calc_actions,
+.price-calc_book {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+
+.price-calc_hint,
+.price-calc_fascia,
+.price-calc_fine,
+.price-calc_phone {
+  color: #242424;
+  font-size: 0.98rem;
+  line-height: 1.5;
+}
+
+.price-calc_hint {
+  margin: 0 0 1rem;
+}
+
+.price-calc_window {
+  margin: 0 0 1rem;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  min-inline-size: 0;
+}
+
+.price-calc_window legend {
+  display: block;
+  width: auto;
+  margin: 0 0 0.45rem;
+  padding: 0;
+  background: transparent;
+  color: #111;
+  font-family: var(--serif);
+  font-size: 1.45rem;
+  line-height: 1.1;
+}
+
+.price-calc_fields {
+  border: 1px solid #111;
+  padding: 0.95rem 0.95rem 0.85rem;
+}
+
+.price-calc_fields {
+  display: grid;
+  gap: 0.85rem;
+}
+
+.price-calc_field label {
+  display: block;
+  margin-bottom: 0.35rem;
+  color: #111;
+  font-size: 0.95rem;
+  font-weight: 500;
+  line-height: 1.3;
+}
+
+.price-calc .contact-form_field {
+  width: 100%;
+  min-height: 44px;
+  margin: 0;
+}
+
+.price-calc_error {
+  margin: 0.4rem 0 0;
+  color: #111;
+  font-size: 0.92rem;
+  line-height: 1.4;
+}
+
+.price-calc_fascia {
+  margin: 0.85rem 0 0;
+}
+
+.price-calc_remove {
+  min-height: 44px;
+  margin-top: 0.35rem;
+  padding: 0.45rem 0;
+  border: 0;
+  background: transparent;
+  color: #111;
+  font: inherit;
+  font-size: 0.95rem;
+  text-decoration: underline;
+  text-underline-offset: 0.18em;
+  cursor: pointer;
+}
+
+.price-calc_add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  min-height: 44px;
+  margin: 0.15rem 0 0;
+  padding: 0.75rem 1.1rem;
+  border: 1px solid #111;
+  border-radius: 999px;
+  background: #fff;
+  color: #111;
+  font-family: var(--sans);
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.price-calc_add:hover,
+.price-calc_add:focus-visible,
+.price-calc_remove:hover,
+.price-calc_remove:focus-visible {
+  background: #111;
+  color: #fff;
+}
+
+.price-calc_remove:hover,
+.price-calc_remove:focus-visible {
+  text-decoration: none;
+}
+
+.price-calc_cap {
+  margin: 0.75rem 0 0;
+}
+
+.price-calc_summary {
+  border: 1px solid #111;
+  background: #fff;
+  padding: 1.15rem 1.1rem 1.25rem;
+}
+
+.price-calc_summary h2 {
+  margin: 0 0 0.85rem;
+  font-size: clamp(1.8rem, 3vw, 2.3rem);
+}
+
+.price-calc .micro-label {
+  color: #242424;
+}
+
+.price-calc_lines {
+  list-style: none;
+  margin: 0 0 1rem;
+  padding: 0;
+}
+
+.price-calc_lines li {
+  display: grid;
+  gap: 0.2rem;
+  margin: 0;
+  padding: 0.75rem 0;
+  border-top: 1px solid #e5e5e3;
+}
+
+.price-calc_lines li:first-child {
+  border-top: 0;
+  padding-top: 0;
+}
+
+.price-calc_line-name,
+.price-calc_line-price {
+  color: #111;
+  font-weight: 500;
+}
+
+.price-calc_line-price {
+  font-variant-numeric: tabular-nums;
+}
+
+.price-calc_line-spec,
+.price-calc_line-flag {
+  color: #242424;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+.price-calc p.price-calc_total {
+  margin: 0.15rem 0 0.85rem;
+  color: #111;
+  font-family: var(--serif);
+  font-size: clamp(2.7rem, 7vw, 3.7rem);
+  font-weight: 500;
+  letter-spacing: -0.03em;
+  line-height: 0.95;
+}
+
+.price-calc p.price-calc_total.is-prompt {
+  font-family: var(--sans);
+  font-size: 1.05rem;
+  font-weight: 400;
+  letter-spacing: 0;
+  line-height: 1.5;
+}
+
+.price-calc_fine {
+  margin: 0 0 1rem;
+}
+
+.price-calc_oversize {
+  margin: 0 0 1rem;
+  padding-top: 0.75rem;
+  border-top: 1px solid #111;
+  color: #111;
+  font-weight: 500;
+}
+
+.price-calc_actions {
+  display: grid;
+  gap: 0.7rem;
+}
+
+.price-calc_book > summary.navbar_cta {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  height: auto;
+  min-height: 44px;
+  box-sizing: border-box;
+  padding: 0.8rem 0.95rem;
+  list-style: none;
+  cursor: pointer;
+  overflow: visible;
+  white-space: normal;
+  text-align: center;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  letter-spacing: 0.04em;
+  line-height: 1.35;
+  font-size: 0.72rem;
+}
+
+.price-calc_book > summary::-webkit-details-marker {
+  display: none;
+}
+
+.price-calc_book[open] > summary {
+  background: #fff;
+  color: #111;
+}
+
+.price-calc_form {
+  margin-top: 1rem;
+  padding-top: 1rem;
+  border-top: 1px solid #e5e5e3;
+}
+
+.price-calc_form h3 {
+  margin: 0 0 0.75rem;
+  color: #111;
+  font-size: 1.7rem;
+  line-height: 1.05;
+}
+
+.price-calc_summary .contact-form_grid {
+  grid-template-columns: 1fr;
+  gap: 0.85rem;
+}
+
+.price-calc_summary .contact-form_label-wrap {
+  margin-bottom: 0.35rem;
+  padding-right: 0;
+}
+
+.price-calc_summary .contact-form_field-label {
+  font-weight: 500;
+}
+
+.price-calc_summary .button {
+  width: 100%;
+  min-height: 44px;
+  padding: 0.85rem 1rem;
+}
+
+.price-calc_summary .button:disabled {
+  background: #fff !important;
+  color: #111 !important;
+  cursor: not-allowed;
+}
+
+.price-calc_whatsapp {
+  display: block;
+  width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
+  min-height: 44px;
+  padding: 0.75rem 0.95rem;
+  border: 1px solid #111;
+  border-radius: 999px;
+  background: #fff;
+  color: #111;
+  font-family: var(--sans);
+  font-size: 0.66rem;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  line-height: 1.35;
+  text-align: center;
+  text-decoration: none;
+  text-transform: uppercase;
+  white-space: normal;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+}
+
+.price-calc_whatsapp:hover,
+.price-calc_whatsapp:focus-visible {
+  background: #111;
+  color: #fff;
+}
+
+.price-calc_phone {
+  margin: 0;
+  text-align: center;
+}
+
+.price-calc_phone a {
+  color: #111;
+  font-weight: 500;
+}
+
+.price-calc_included,
+.price-calc_measure {
+  margin-top: 2.5rem;
+}
+
+.price-calc_included ul,
+.price-calc_steps {
+  margin: 0.4rem 0 1rem;
+  padding-left: 1.2rem;
+}
+
+.price-calc_included li,
+.price-calc_steps li {
+  margin: 0.35rem 0;
+}
+
+.measure-grid {
+  display: grid;
+  gap: 1rem;
+  margin: 0.5rem 0 0;
+}
+
+.measure-grid figure {
+  margin: 0;
+}
+
+.measure-grid svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  background: #fff;
+  border: 1px solid #111;
+}
+
+.measure-grid figcaption {
+  margin-top: 0.45rem;
+}
+
+.price-calc .faq {
+  margin-top: 2.5rem;
+}
+
+@media screen and (min-width: 700px) {
+  .price-calc_fields,
+  .measure-grid {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .price-calc_add {
+    width: auto;
+    min-width: 12rem;
+  }
+}
+
+@media screen and (min-width: 800px) {
+  .price-teaser_inner {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 1rem 2rem;
+    align-items: end;
+  }
+
+  .price-teaser p {
+    margin-bottom: 0;
+  }
+}
+
+@media screen and (max-width: 799px) {
+  .price-teaser .navbar_cta {
+    width: 100%;
+  }
+}
+
+@media screen and (max-width: 767px) {
+  .price-calc .service-wrap {
+    width: 100%;
+    max-width: 100%;
+    margin-left: 0;
+    margin-right: 0;
+    padding-left: 1.5rem;
+    padding-right: 1.5rem;
+    box-sizing: border-box;
+  }
+
+  .price-calc p.price-calc_total {
+    font-size: clamp(1.85rem, 8.5vw, 2.7rem);
+    overflow-wrap: anywhere;
+  }
+}
+
+@media screen and (min-width: 960px) {
+  .price-calc_layout {
+    grid-template-columns: minmax(0, 1.15fr) minmax(18rem, 0.85fr);
+    align-items: start;
+    gap: 1.5rem 2rem;
+  }
+
+  .price-calc_summary {
+    position: sticky;
+    top: 7.25rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .price-calc_add,
+  .price-calc_whatsapp,
+  .price-calc_book > summary {
+    transition: none;
+  }
+}
