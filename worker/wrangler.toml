@@ -1,0 +1,12 @@
+name = "miami-made-shades"
+main = "src/index.js"
+compatibility_date = "2024-12-01"
+
+[vars]
+WORKROOM_EMAIL = "hhospitalityco@gmail.com"
+SITE_URL = "https://miamishadesanddrapery.com"
+ALLOWED_ORIGINS = "https://miamishadesanddrapery.com,https://www.miamishadesanddrapery.com"
+# Set STRIPE_TAX = "on" only after Stripe Tax is enabled on the existing account.
+STRIPE_TAX = "off"
+# Replace with a Resend sender on a domain you have verified. Gmail cannot be the From address.
+RESEND_FROM = "Miami Made Shades <orders@miamishadesanddrapery.com>"
