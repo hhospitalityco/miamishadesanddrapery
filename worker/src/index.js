@@ -64,16 +64,30 @@ async function handleCheckout(request, env) {
   params.set("metadata[name]", clip(parsed.order.customer.name, 450));
   params.set("metadata[state]", parsed.order.shipping.state);
 
-  priced.lines.forEach(function (line, index) {
+  var itemIndex = 0;
+  priced.lines.forEach(function (line) {
     var room = clip(String(line.shade.room || "Room").replace(/\s+/g, " ").trim(), 80);
-    params.set("line_items[" + index + "][quantity]", String(line.quantity));
-    params.set("line_items[" + index + "][price_data][currency]", "usd");
-    params.set("line_items[" + index + "][price_data][unit_amount]", String(line.unitCents));
-    params.set("line_items[" + index + "][price_data][product_data][name]", clip("Miami Made Roller Shade, " + room, 120));
+    params.set("line_items[" + itemIndex + "][quantity]", String(line.quantity));
+    params.set("line_items[" + itemIndex + "][price_data][currency]", "usd");
+    params.set("line_items[" + itemIndex + "][price_data][unit_amount]", String(line.unitCents));
+    params.set("line_items[" + itemIndex + "][price_data][product_data][name]", clip("Miami Made Roller Shade, " + room, 120));
     params.set(
-      "line_items[" + index + "][price_data][product_data][description]",
+      "line_items[" + itemIndex + "][price_data][product_data][description]",
       clip(line.block.replace(/\n/g, " | "), 450)
     );
+    itemIndex += 1;
+  });
+  (priced.drapeLines || []).forEach(function (line) {
+    var room = clip(String(line.drape.room || "Room").replace(/\s+/g, " ").trim(), 80);
+    params.set("line_items[" + itemIndex + "][quantity]", String(line.quantity));
+    params.set("line_items[" + itemIndex + "][price_data][currency]", "usd");
+    params.set("line_items[" + itemIndex + "][price_data][unit_amount]", String(line.unitCents));
+    params.set("line_items[" + itemIndex + "][price_data][product_data][name]", clip("Miami Made Drapery, " + room, 120));
+    params.set(
+      "line_items[" + itemIndex + "][price_data][product_data][description]",
+      clip(line.block.replace(/\n/g, " | "), 450)
+    );
+    itemIndex += 1;
   });
 
   var shipName = priced.shippingFlorida ? "Shipping in Florida" : "Shipping in the US";
@@ -182,9 +196,6 @@ async function createShippoLabel(env, session, cutSheet) {
 
 function normalizeOrder(body) {
   if (!body || typeof body !== "object") return { ok: false, error: "Missing order." };
-  if (body.policyAccepted !== true) {
-    return { ok: false, error: "The made-to-order, final-sale confirmation is required." };
-  }
   var customer = body.customer || {};
   var shipping = body.shipping || {};
   var name = clean(customer.name, 120);
@@ -201,9 +212,17 @@ function normalizeOrder(body) {
   if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return { ok: false, error: "Email looks wrong." };
   if (!US_STATES[state]) return { ok: false, error: "Choose a US state." };
   if (!/^\d{5}(-\d{4})?$/.test(postal)) return { ok: false, error: "Use a 5-digit ZIP code." };
-  if (!Array.isArray(body.shades) || !body.shades.length) return { ok: false, error: "Add at least one shade." };
+  var shadeInput = Array.isArray(body.shades) ? body.shades : [];
+  var drapeInput = Array.isArray(body.drapes) ? body.drapes : [];
+  if (!shadeInput.length && !drapeInput.length) return { ok: false, error: "Add at least one shade or drapery panel." };
+  if (shadeInput.length && body.policyAccepted !== true) {
+    return { ok: false, error: "The made-to-order, final-sale confirmation is required." };
+  }
+  if (drapeInput.length && body.draperyPolicyAccepted !== true) {
+    return { ok: false, error: "The drapery made-to-order confirmation is required." };
+  }
 
-  var shades = body.shades.map(function (shade) {
+  var shades = shadeInput.map(function (shade) {
     return {
       room: clean(shade.room, 80),
       widthEighths: Number(shade.widthEighths),
@@ -215,14 +234,28 @@ function normalizeOrder(body) {
       quantity: Number(shade.quantity)
     };
   });
+  var drapes = drapeInput.map(function (drape) {
+    return {
+      room: clean(drape.room, 80),
+      widthEighths: Number(drape.widthEighths),
+      lengthEighths: Number(drape.lengthEighths),
+      quantity: Number(drape.quantity),
+      header: drape.header,
+      lining: drape.lining,
+      fullness: Number(drape.fullness),
+      fabric: drape.fabric
+    };
+  });
   return {
     ok: true,
     order: {
       customer: { name: name, email: email, phone: phone },
       shipping: { line1: line1, line2: line2, city: city, state: state, postal: postal, country: "US" },
       hasSomfyRemote: body.hasSomfyRemote === true,
-      policyAccepted: true,
+      policyAccepted: shadeInput.length ? true : false,
+      draperyPolicyAccepted: drapeInput.length ? true : false,
       shades: shades,
+      drapes: drapes,
       state: state
     }
   };
@@ -247,7 +280,10 @@ function quoteMessage(error) {
   if (error === "width-min") return "Minimum width is 12 inches.";
   if (error === "height-min") return "Minimum height is 12 inches.";
   if (error === "height-max") return "Maximum height at launch is 144 inches. Call 305-951-0485 for taller shades.";
-  return "Check the shade measurements and try again.";
+  if (error === "drape-width-max") return "A drapery panel over 120 inches wide needs a quote. Call 305-951-0485.";
+  if (error === "drape-length-max") return "A drapery panel over 130 inches long needs a quote. Call 305-951-0485.";
+  if (error === "sheer-blackout") return "Ivory sheer cannot be blackout lined.";
+  return "Check the measurements and try again.";
 }
 
 async function stripeForm(env, path, params) {

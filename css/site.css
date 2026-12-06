@@ -5450,3 +5450,81 @@ label.shop-field > span.inch-input {
     letter-spacing: 0.1em;
   }
 }
+
+.shop-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.45rem;
+  margin: 0 0 1.25rem;
+}
+
+.shop-tab {
+  min-height: 2.6rem;
+  padding: 0.45rem 0.95rem;
+  border: 1px solid var(--ink);
+  border-radius: 999px;
+  background: var(--paper);
+  color: var(--ink);
+  font-family: var(--sans);
+  font-size: 0.68rem;
+  font-weight: 500;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.shop-tab[aria-selected="true"] {
+  background: var(--ink);
+  color: var(--paper);
+}
+
+.shop-choices.swatch-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  align-items: stretch;
+}
+
+.swatch-choice {
+  display: flex;
+  align-items: center;
+  gap: 0.55rem;
+  width: 100%;
+  min-width: 0;
+  border-radius: 0;
+  text-align: left;
+}
+
+.swatch-choice span {
+  min-width: 0;
+}
+
+.swatch-chip {
+  width: 1.35rem;
+  height: 1.35rem;
+  flex: 0 0 auto;
+  border: 1px solid var(--ink);
+  background: var(--chip, #fff);
+}
+
+.swatch-chip.is-sheer {
+  background-image: linear-gradient(135deg, transparent 42%, rgba(10, 10, 10, 0.2) 42%, rgba(10, 10, 10, 0.2) 58%, transparent 58%), linear-gradient(var(--chip, #fff), var(--chip, #fff));
+}
+
+.shop-swatch-note {
+  margin: -0.2rem 0 1rem;
+  color: var(--muted);
+  font-size: 0.92rem;
+}
+
+.shop-swatch-form {
+  box-sizing: border-box;
+  width: 100%;
+  margin: 1.5rem 0 0;
+  padding: 0;
+}
+
+@media screen and (max-width: 520px) {
+  .shop-choices.swatch-grid {
+    grid-template-columns: 1fr;
+  }
+}

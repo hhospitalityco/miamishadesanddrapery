@@ -73,6 +73,59 @@ assert(workerPrice(order([shade({ widthEighths: 85 * 8 })])).error === "width-ma
 assert(browser.priceOrder(order([shade()], { state: "" })).shippingCents === null, "shipping waits for a state");
 assert(browser.config.CHECKOUT_MODE === "request", "site ships in request mode");
 
+function drape(overrides) {
+  return Object.assign(
+    {
+      room: "Living room",
+      widthEighths: 50 * 8,
+      lengthEighths: 96 * 8,
+      quantity: 1,
+      header: "pinch",
+      lining: "privacy",
+      fullness: 2,
+      fabric: "greige"
+    },
+    overrides
+  );
+}
+
+const drapeTargets = [
+  ["oatmeal", "unlined", 349],
+  ["oatmeal", "privacy", 479],
+  ["oatmeal", "blackout", 549],
+  ["greige", "unlined", 469],
+  ["greige", "privacy", 599],
+  ["greige", "blackout", 659],
+  ["champagne", "unlined", 579],
+  ["champagne", "privacy", 719],
+  ["champagne", "blackout", 779]
+];
+
+for (const [fabric, lining, dollars] of drapeTargets) {
+  const input = { shades: [], drapes: [drape({ fabric, lining })], state: "FL", hasSomfyRemote: false };
+  const a = browser.priceOrder(input);
+  const b = workerPrice(input);
+  assert(a.ok && a.drapeLines[0].unitDollars === dollars, fabric + " " + lining + " browser " + (a.drapeLines && a.drapeLines[0].unitDollars));
+  assert(b.ok && b.drapeLines[0].unitDollars === dollars, fabric + " " + lining + " worker");
+  assert(a.cutSheet === b.cutSheet, fabric + " " + lining + " cut sheet");
+}
+
+const fuller = browser.priceOrder({ shades: [], drapes: [drape({ fullness: 2.5 })], state: "FL" });
+assert(fuller.drapeLines[0].unitDollars === 719, "2.5x fullness is 20 percent then rounded to 9");
+const sheer = browser.priceOrder({ shades: [], drapes: [drape({ fabric: "ivory-sheer", lining: "blackout" })], state: "FL" });
+assert(sheer.ok === false && sheer.error === "sheer-blackout", "sheer cannot be blackout");
+const wideDrape = browser.priceOrder({ shades: [], drapes: [drape({ widthEighths: 121 * 8 })], state: "FL" });
+assert(wideDrape.error === "drape-width-max", "drapery over 120 is a quote");
+const onePanel = browser.priceOrder({ shades: [], drapes: [drape()], state: "FL" });
+const threePanels = browser.priceOrder({ shades: [], drapes: [drape({ quantity: 3 })], state: "FL" });
+const nationalPanels = browser.priceOrder({ shades: [], drapes: [drape({ quantity: 3 })], state: "NY" });
+assert(onePanel.shippingCents === 1800, "one drapery panel ships for $18 in Florida");
+assert(threePanels.shippingCents === 2600, "third panel adds $8");
+assert(nationalPanels.shippingCents === 3600, "three panels outside Florida are $28 plus $8");
+const mixed = browser.priceOrder({ shades: [shade()], drapes: [drape({ quantity: 3 })], state: "FL" });
+assert(mixed.shippingCents === 2500 + 800, "mixed cart uses the higher base plus extra panels");
+assert(mixed.drapeLines[0].unitDollars === 599 && mixed.lines[0].unitDollars === 199, "mixed cart keeps both prices");
+
 const matrix = [
   order([shade(), shade({ room: "Bedroom", fabric: "blackout", lift: "motorized", quantity: 2, controlSide: "right", mount: "outside" })], { state: "CA" }),
   order([shade({ widthEighths: 36 * 8 + 3, heightEighths: 72 * 8 + 4, lift: "motorized" })], { state: "FL", hasSomfyRemote: true })

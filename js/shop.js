@@ -6,6 +6,8 @@ var COPY = {
     summaryLabel: "Your price",
     each: "{price} each, qty {qty}",
     subtotal: "Shades",
+    drapery: "Drapery",
+    items: "Items",
     shipping: "Shipping",
     total: "Total",
     totalPending: "Add a state",
@@ -36,13 +38,21 @@ var COPY = {
       "height-max": "Maximum height is 144 inches.",
       quantity: "Quantity has to be between 1 and 20.",
       measurements: "Use whole inches plus eighths.",
-      empty: "Add a shade to see the price."
+      empty: "Add a shade or a drapery panel to see the price.",
+      "drape-width-min": "Minimum finished width is 12 inches.",
+      "drape-width-max": "Over 120 inches wide.",
+      "drape-length-min": "Minimum finished length is 24 inches.",
+      "drape-length-max": "Over 130 inches long.",
+      "sheer-blackout": "Ivory sheer cannot be blackout lined.",
+      "drape-fabric": "Choose a fabric."
     }
   },
   es: {
     summaryLabel: "Su precio",
     each: "{price} cada una, cant. {qty}",
     subtotal: "Persianas",
+    drapery: "Cortinas",
+    items: "Artículos",
     shipping: "Envío",
     total: "Total",
     totalPending: "Elija un estado",
@@ -73,7 +83,13 @@ var COPY = {
       "height-max": "El alto máximo es 144 pulgadas.",
       quantity: "La cantidad tiene que estar entre 1 y 20.",
       measurements: "Use pulgadas enteras y octavos.",
-      empty: "Agregue una persiana para ver el precio."
+      empty: "Agregue una persiana o una cortina para ver el precio.",
+      "drape-width-min": "El ancho terminado mínimo es 12 pulgadas.",
+      "drape-width-max": "Pasa de 120 pulgadas de ancho.",
+      "drape-length-min": "El largo terminado mínimo es 24 pulgadas.",
+      "drape-length-max": "Pasa de 130 pulgadas de largo.",
+      "sheer-blackout": "El sheer marfil no puede llevar forro blackout.",
+      "drape-fabric": "Elija una tela."
     }
   }
 };
@@ -84,6 +100,8 @@ var COPY = {
   var form = document.getElementById("shop-order");
   var list = document.getElementById("shade-list");
   var template = document.getElementById("shade-template");
+  var drapeList = document.getElementById("drape-list");
+  var drapeTemplate = document.getElementById("drape-template");
   if (!form || !list || !template) return;
 
   var lang = (document.documentElement.getAttribute("lang") || "en").toLowerCase().indexOf("es") === 0 ? "es" : "en";
@@ -134,13 +152,46 @@ var COPY = {
     return whole * 8 + eighth;
   }
 
+  function readDrape(row) {
+    return {
+      room: value(row, ".drape-room"),
+      widthEighths: measure(row, ".drape-width-whole", ".drape-width-eighth"),
+      lengthEighths: measure(row, ".drape-length-whole", ".drape-length-eighth"),
+      quantity: integer(row, ".drape-qty"),
+      header: checked(row, ".drape-header"),
+      lining: checked(row, ".drape-lining"),
+      fullness: Number(checked(row, ".drape-fullness")),
+      fabric: checked(row, ".drape-fabric")
+    };
+  }
+
+  function syncSheer(row) {
+    var blackout = row.querySelector('.drape-lining[value="blackout"]');
+    if (!blackout) return;
+    var sheer = checked(row, ".drape-fabric") === "ivory-sheer";
+    blackout.disabled = sheer;
+    if (sheer && blackout.checked) {
+      var privacy = row.querySelector('.drape-lining[value="privacy"]');
+      if (privacy) privacy.checked = true;
+    }
+  }
+
   function currentOrder() {
     var rows = list.querySelectorAll(".shade-row");
     var shades = [];
     for (var i = 0; i < rows.length; i += 1) shades.push(readRow(rows[i]));
+    var drapes = [];
+    if (drapeList) {
+      var drapeRows = drapeList.querySelectorAll(".drape-row");
+      for (var d = 0; d < drapeRows.length; d += 1) {
+        syncSheer(drapeRows[d]);
+        drapes.push(readDrape(drapeRows[d]));
+      }
+    }
     var state = document.getElementById("ship-state");
     return {
       shades: shades,
+      drapes: drapes,
       state: state ? state.value : "",
       hasSomfyRemote: !!(remoteInput && remoteInput.checked),
       customer: {
@@ -155,7 +206,8 @@ var COPY = {
         state: state ? state.value : "",
         postal: field("ship-postal")
       },
-      policyAccepted: !!(document.getElementById("policy-accept") && document.getElementById("policy-accept").checked)
+      policyAccepted: !!(document.getElementById("policy-accept") && document.getElementById("policy-accept").checked),
+      draperyPolicyAccepted: !!(document.getElementById("drapery-policy-accept") && document.getElementById("drapery-policy-accept").checked)
     };
   }
 
@@ -168,10 +220,18 @@ var COPY = {
     var order = currentOrder();
     var priced = pricing.priceOrder({
       shades: order.shades,
+      drapes: order.drapes,
       state: order.state,
       hasSomfyRemote: order.hasSomfyRemote
     });
+    var shadePolicy = document.getElementById("policy-accept");
+    var drapePolicy = document.getElementById("drapery-policy-accept");
+    var drapePolicyBox = document.getElementById("drapery-policy");
+    if (shadePolicy) shadePolicy.required = order.shades.length > 0;
+    if (drapePolicy) drapePolicy.required = order.drapes.length > 0;
+    if (drapePolicyBox) drapePolicyBox.hidden = order.drapes.length === 0;
     paintRows(order.shades, priced);
+    paintDrapes(order.drapes, priced);
     paintSummary(priced);
     writeHidden(order, priced);
     if (submitButton) submitButton.disabled = !priced.ok;
@@ -184,7 +244,7 @@ var COPY = {
       var slot = rows[i].querySelector(".shade-line-price");
       var note = rows[i].querySelector(".shade-line-note");
       if (!slot) continue;
-      if (!priced.ok && priced.index === i) {
+      if (!priced.ok && priced.product !== "drape" && priced.index === i) {
         slot.textContent = copy.errors[priced.error] || copy.errors.measurements;
         if (note) note.textContent = priced.error === "width-max" ? copy.call : "";
       } else if (priced.ok) {
@@ -192,6 +252,26 @@ var COPY = {
         if (note) note.textContent = "";
       } else if (!priced.ok && (priced.index === undefined || priced.index === null)) {
         slot.textContent = copy.errors[priced.error] || copy.needSize;
+      } else {
+        slot.textContent = copy.pending;
+        if (note) note.textContent = "";
+      }
+    }
+  }
+
+  function paintDrapes(drapes, priced) {
+    if (!drapeList) return;
+    var rows = drapeList.querySelectorAll(".drape-row");
+    for (var i = 0; i < rows.length; i += 1) {
+      var slot = rows[i].querySelector(".shade-line-price");
+      var note = rows[i].querySelector(".shade-line-note");
+      if (!slot) continue;
+      if (!priced.ok && priced.product === "drape" && priced.index === i) {
+        slot.textContent = copy.errors[priced.error] || copy.errors.measurements;
+        if (note) note.textContent = priced.error === "drape-width-max" || priced.error === "drape-length-max" ? copy.call : "";
+      } else if (priced.ok) {
+        slot.textContent = copy.each.replace("{price}", pricing.money(priced.drapeLines[i].unitCents)).replace("{qty}", String(drapes[i].quantity));
+        if (note) note.textContent = "";
       } else {
         slot.textContent = copy.pending;
         if (note) note.textContent = "";
@@ -212,7 +292,7 @@ var COPY = {
       problem.className = "shop-total";
       problem.textContent = copy.errors[priced.error] || copy.needSize;
       summary.appendChild(problem);
-      if (priced.error === "width-max") {
+      if (priced.error === "width-max" || priced.error === "drape-width-max" || priced.error === "drape-length-max") {
         var call = document.createElement("p");
         call.appendChild(document.createTextNode(copy.call + " "));
         var phone = document.createElement("a");
@@ -241,13 +321,22 @@ var COPY = {
         fabric +
         ", " +
         lift;
-      if (priced.lines.length > 1) item.textContent += ", " + pricing.money(line.lineCents);
+      if (priced.lines.length > 1) item.textContent += ", " +         pricing.money(line.lineCents);
+      summary.appendChild(item);
+    });
+    (priced.drapeLines || []).forEach(function (line) {
+      var item = document.createElement("p");
+      item.className = "shop-summary_line";
+      var room = String(line.drape.room || "").trim() || copy.roomFallback;
+      var fabric = pricing.config.draperyFabrics[line.drape.fabric];
+      item.textContent = room + ", " + pricing.formatInches(line.drape.widthEighths) + " x " + pricing.formatInches(line.drape.lengthEighths) + ", " + (fabric ? fabric.name : "") + ", " + pricing.money(line.lineCents);
       summary.appendChild(item);
     });
 
     var totals = document.createElement("div");
     totals.className = "shop-totals";
-    totals.appendChild(totalRow(copy.subtotal, pricing.money(priced.subtotalCents)));
+    var productLabel = priced.shadeSubtotalCents && priced.drapeSubtotalCents ? copy.items : priced.drapeSubtotalCents ? copy.drapery : copy.subtotal;
+    totals.appendChild(totalRow(productLabel, pricing.money(priced.subtotalCents)));
     totals.appendChild(
       totalRow(copy.shipping, priced.shippingCents == null ? copy.shippingPending : pricing.money(priced.shippingCents))
     );
@@ -297,7 +386,7 @@ var COPY = {
       return;
     }
     if (priced.totalCents == null) {
-      label.textContent = copy.subtotal;
+      label.textContent = priced.drapeSubtotalCents && !priced.shadeSubtotalCents ? copy.drapery : priced.shadeSubtotalCents && priced.drapeSubtotalCents ? copy.items : copy.subtotal;
       amount.textContent = pricing.money(priced.subtotalCents);
       return;
     }
@@ -347,9 +436,10 @@ var COPY = {
 
   function restamp() {
     var rows = list.querySelectorAll(".shade-row");
+    var drapeCount = drapeList ? drapeList.querySelectorAll(".drape-row").length : 0;
     for (var i = 0; i < rows.length; i += 1) stampRow(rows[i], i);
     var removes = list.querySelectorAll(".shade-remove");
-    for (var j = 0; j < removes.length; j += 1) removes[j].hidden = rows.length < 2;
+    for (var j = 0; j < removes.length; j += 1) removes[j].hidden = rows.length < 2 && drapeCount === 0;
   }
 
   function addRow(silent) {
@@ -375,8 +465,10 @@ var COPY = {
   list.addEventListener("click", function (event) {
     var button = event.target.closest(".shade-remove");
     if (!button) return;
-    var row = button.closest(".shade-row");
-    if (!row || list.querySelectorAll(".shade-row").length < 2) return;
+      var row = button.closest(".shade-row");
+      var shadeCount = list.querySelectorAll(".shade-row").length;
+      var drapeCount = drapeList ? drapeList.querySelectorAll(".drape-row").length : 0;
+      if (!row || (shadeCount < 2 && drapeCount === 0)) return;
     row.remove();
     restamp();
     render();
@@ -389,18 +481,23 @@ var COPY = {
     "submit",
     function (event) {
       var result = render();
-      if (!result.priced.ok || result.priced.shippingCents == null || !result.order.policyAccepted) {
+      var needsShadePolicy = result.order.shades.length > 0 && !result.order.policyAccepted;
+      var needsDrapePolicy = result.order.drapes.length > 0 && !result.order.draperyPolicyAccepted;
+      if (!result.priced.ok || result.priced.shippingCents == null || needsShadePolicy || needsDrapePolicy) {
         event.preventDefault();
         event.stopPropagation();
-        showStatus(false, !result.priced.ok ? (copy.errors[result.priced.error] || copy.needSize) : result.priced.shippingCents == null ? copy.needState : copy.needPolicy);
-        if (!result.order.policyAccepted) {
-          var box = document.getElementById("policy-accept");
-          if (box) box.focus();
-        }
+        var problem = !result.priced.ok
+          ? copy.errors[result.priced.error] || copy.needSize
+          : result.priced.shippingCents == null
+            ? copy.needState
+            : copy.needPolicy;
+        showStatus(false, problem);
+        var box = needsDrapePolicy ? document.getElementById("drapery-policy-accept") : document.getElementById("policy-accept");
+        if (box) box.focus();
         return;
       }
-      var missingRoom = result.order.shades.some(function (shade) {
-        return !String(shade.room || "").trim();
+      var missingRoom = result.order.shades.concat(result.order.drapes).some(function (item) {
+        return !String(item.room || "").trim();
       });
       if (missingRoom || !form.checkValidity()) {
         event.preventDefault();
@@ -431,9 +528,12 @@ var COPY = {
       body: JSON.stringify({
         policyAccepted: true,
         hasSomfyRemote: order.hasSomfyRemote,
+        policyAccepted: order.shades.length ? true : false,
+        draperyPolicyAccepted: order.drapes.length ? true : false,
         customer: order.customer,
         shipping: order.shipping,
-        shades: order.shades
+        shades: order.shades,
+        drapes: order.drapes
       })
     })
       .then(function (response) {
@@ -488,10 +588,108 @@ var COPY = {
     });
   }
 
+  function stampDrape(row, index) {
+    ["header", "lining", "fullness", "fabric"].forEach(function (fieldName) {
+      var inputs = row.querySelectorAll(".drape-" + fieldName);
+      for (var i = 0; i < inputs.length; i += 1) inputs[i].name = "drape-" + index + "-" + fieldName;
+    });
+    var legend = row.querySelector(".shade-index");
+    if (legend) legend.textContent = String(index + 1);
+  }
+
+  function restampDrapes() {
+    if (!drapeList) return;
+    var rows = drapeList.querySelectorAll(".drape-row");
+    for (var i = 0; i < rows.length; i += 1) stampDrape(rows[i], i);
+    var removes = drapeList.querySelectorAll(".drape-remove");
+    for (var j = 0; j < removes.length; j += 1) removes[j].hidden = rows.length < 2 && list.querySelectorAll(".shade-row").length === 0;
+  }
+
+  function addDrape(silent) {
+    if (!drapeTemplate || !drapeList) return;
+    var row = drapeTemplate.content.firstElementChild.cloneNode(true);
+    drapeList.appendChild(row);
+    restampDrapes();
+    render();
+    if (silent) return;
+    var room = row.querySelector(".drape-room");
+    if (room) {
+      room.value = "";
+      room.focus();
+    }
+  }
+
+  function showTab(name) {
+    var drapery = name === "drapery";
+    var shadePanel = document.getElementById("panel-shades");
+    var drapePanel = document.getElementById("panel-drapery");
+    var shadeTab = document.getElementById("tab-shades");
+    var drapeTab = document.getElementById("tab-drapery");
+    if (shadePanel) shadePanel.hidden = drapery;
+    if (drapePanel) drapePanel.hidden = !drapery;
+    if (shadeTab) shadeTab.setAttribute("aria-selected", drapery ? "false" : "true");
+    if (drapeTab) drapeTab.setAttribute("aria-selected", drapery ? "true" : "false");
+    var guide = document.querySelector(".shop-shade-guide");
+    if (guide) guide.hidden = drapery;
+    var swatches = document.getElementById("swatch-request");
+    if (swatches) swatches.hidden = !drapery;
+  }
+
+  var addDrapeButton = document.getElementById("add-drape");
+  if (addDrapeButton) {
+    addDrapeButton.addEventListener("click", function () {
+      if (drapeList && drapeList.querySelectorAll(".drape-row").length >= pricing.config.maxShades) return;
+      addDrape(false);
+    });
+  }
+  if (drapeList) {
+    drapeList.addEventListener("click", function (event) {
+      var button = event.target.closest(".drape-remove");
+      if (!button) return;
+      var row = button.closest(".drape-row");
+      if (!row) return;
+      var shadeCount = list.querySelectorAll(".shade-row").length;
+      var drapeCount = drapeList.querySelectorAll(".drape-row").length;
+      if (drapeCount < 2 && shadeCount === 0) return;
+      row.remove();
+      restampDrapes();
+      render();
+    });
+  }
+  var shadeTabButton = document.getElementById("tab-shades");
+  var drapeTabButton = document.getElementById("tab-drapery");
+  if (shadeTabButton) shadeTabButton.addEventListener("click", function () { showTab("shades"); });
+  if (drapeTabButton) {
+    drapeTabButton.addEventListener("click", function () {
+      if (drapeList && !drapeList.querySelector(".drape-row")) addDrape(true);
+      showTab("drapery");
+    });
+  }
+  var swatchForm = document.getElementById("swatch-request");
+  if (swatchForm) {
+    swatchForm.addEventListener("change", function () {
+      var boxes = swatchForm.querySelectorAll('input[name="Swatches"]');
+      var count = 0;
+      var spanish = (document.documentElement.getAttribute("lang") || "").indexOf("es") === 0;
+      for (var i = 0; i < boxes.length; i += 1) if (boxes[i].checked) count += 1;
+      var message = "";
+      if (count === 0) message = spanish ? "Elija al menos una tela." : "Pick at least one fabric.";
+      if (count > 4) message = spanish ? "Elija hasta 4 telas." : "Pick up to 4 fabrics.";
+      for (var j = 0; j < boxes.length; j += 1) boxes[j].setCustomValidity(message);
+    });
+  }
+
   if (pricing.config.CHECKOUT_MODE === "stripe" && submitButton) submitButton.textContent = copy.pay;
-  addRow(true);
-  var firstRoom = list.querySelector(".shade-room");
-  if (firstRoom && !firstRoom.value) firstRoom.value = copy.defaultRoom;
+  var openDrapery = /drapery|cortinas/i.test(window.location.hash || "");
+  if (openDrapery) {
+    addDrape(true);
+    showTab("drapery");
+  } else {
+    addRow(true);
+    var firstRoom = list.querySelector(".shade-room");
+    if (firstRoom && !firstRoom.value) firstRoom.value = copy.defaultRoom;
+    showTab("shades");
+  }
   render();
   showQueryNote();
 })();
