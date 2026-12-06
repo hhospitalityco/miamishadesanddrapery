@@ -1,0 +1,438 @@
+/* Shop UI for shop.html and es/tienda.html.
+   Prices come from MiamiMadePricing. Request mode lets site.js post the
+   lead form. Stripe mode stops that post and calls the Worker. */
+var COPY = {
+  en: {
+    summaryLabel: "Your price",
+    each: "{price} each, qty {qty}",
+    subtotal: "Shades",
+    shipping: "Shipping",
+    needState: "Choose a state to see shipping.",
+    needSize: "Enter a width and a height.",
+    needPolicy: "Confirm the made-to-order policy before sending the order.",
+    invalid: "Check the form and try again.",
+    pending: "Price updates as you enter the size.",
+    call: "Call for a quote.",
+    tax: "Florida sales tax applies to Florida orders. It is added on the payment link.",
+    pay: "Pay securely",
+    noWorker: "Secure checkout is not connected yet. Call 305-951-0485.",
+    stripeFail: "We could not open secure checkout. Call 305-951-0485.",
+    paid: "Payment received. We are making your shade in Miami.",
+    canceled: "Payment was canceled. Your shade is not ordered yet.",
+    roomFallback: "Shade",
+    defaultRoom: "Living room",
+    fabricLight: "light filtering",
+    fabricBlackout: "blackout",
+    liftManual: "manual",
+    liftMotor: "Somfy motorized",
+    errors: {
+      "width-min": "Minimum width is 12 inches.",
+      "width-max": "Over 84 inches wide.",
+      "height-min": "Minimum height is 12 inches.",
+      "height-max": "Maximum height is 144 inches.",
+      quantity: "Quantity has to be between 1 and 20.",
+      measurements: "Use whole inches plus eighths.",
+      empty: "Add a shade to see the price."
+    }
+  },
+  es: {
+    summaryLabel: "Su precio",
+    each: "{price} cada una, cant. {qty}",
+    subtotal: "Persianas",
+    shipping: "Envío",
+    needState: "Elija un estado para ver el envío.",
+    needSize: "Escriba el ancho y el alto.",
+    needPolicy: "Confirme la política de pedido antes de enviarlo.",
+    invalid: "Revise el formulario e inténtelo de nuevo.",
+    pending: "El precio se actualiza al escribir la medida.",
+    call: "Llame para un presupuesto.",
+    tax: "Los pedidos a Florida pagan el impuesto de Florida. Se suma en el enlace de pago.",
+    pay: "Pagar de forma segura",
+    noWorker: "El pago seguro todavía no está conectado. Llame al 305-951-0485.",
+    stripeFail: "No pudimos abrir el pago seguro. Llame al 305-951-0485.",
+    paid: "Recibimos el pago. Estamos haciendo su persiana en Miami.",
+    canceled: "El pago se canceló. La persiana todavía no está pedida.",
+    roomFallback: "Persiana",
+    defaultRoom: "Sala",
+    fabricLight: "filtrado de luz",
+    fabricBlackout: "blackout",
+    liftManual: "manual",
+    liftMotor: "motorizada Somfy",
+    errors: {
+      "width-min": "El ancho mínimo es 12 pulgadas.",
+      "width-max": "Pasa de 84 pulgadas de ancho.",
+      "height-min": "El alto mínimo es 12 pulgadas.",
+      "height-max": "El alto máximo es 144 pulgadas.",
+      quantity: "La cantidad tiene que estar entre 1 y 20.",
+      measurements: "Use pulgadas enteras y octavos.",
+      empty: "Agregue una persiana para ver el precio."
+    }
+  }
+};
+
+(function () {
+  var pricing = window.MiamiMadePricing;
+  if (!pricing) return;
+  var form = document.getElementById("shop-order");
+  var list = document.getElementById("shade-list");
+  var template = document.getElementById("shade-template");
+  if (!form || !list || !template) return;
+
+  var lang = (document.documentElement.getAttribute("lang") || "en").toLowerCase().indexOf("es") === 0 ? "es" : "en";
+  var copy = lang === "es" ? COPY.es : COPY.en;
+  var summary = document.getElementById("shop-summary");
+  var status = form.querySelector(".form-mailto-status");
+  var submitButton = document.getElementById("shop-submit");
+  var addButton = document.getElementById("add-shade");
+  var remoteInput = document.getElementById("has-remote");
+  var cutSheet = document.getElementById("cut-sheet");
+  var totalField = document.getElementById("order-total");
+  var shippingField = document.getElementById("order-shipping");
+
+  function readRow(row) {
+    return {
+      room: value(row, ".shade-room"),
+      widthEighths: measure(row, ".shade-width-whole", ".shade-width-eighth"),
+      heightEighths: measure(row, ".shade-height-whole", ".shade-height-eighth"),
+      mount: checked(row, ".shade-mount"),
+      fabric: checked(row, ".shade-fabric"),
+      controlSide: checked(row, ".shade-side"),
+      lift: checked(row, ".shade-lift"),
+      quantity: integer(row, ".shade-qty")
+    };
+  }
+
+  function value(row, selector) {
+    var el = row.querySelector(selector);
+    return el ? el.value : "";
+  }
+
+  function integer(row, selector) {
+    var el = row.querySelector(selector);
+    if (!el || el.value === "") return NaN;
+    var number = Number(el.value);
+    return number;
+  }
+
+  function checked(row, selector) {
+    var el = row.querySelector(selector + ":checked");
+    return el ? el.value : "";
+  }
+
+  function measure(row, wholeSelector, eighthSelector) {
+    var whole = Number(value(row, wholeSelector));
+    var eighth = Number(value(row, eighthSelector));
+    if (!isFinite(whole) || whole % 1 !== 0 || !isFinite(eighth) || eighth % 1 !== 0) return NaN;
+    return whole * 8 + eighth;
+  }
+
+  function currentOrder() {
+    var rows = list.querySelectorAll(".shade-row");
+    var shades = [];
+    for (var i = 0; i < rows.length; i += 1) shades.push(readRow(rows[i]));
+    var state = document.getElementById("ship-state");
+    return {
+      shades: shades,
+      state: state ? state.value : "",
+      hasSomfyRemote: !!(remoteInput && remoteInput.checked),
+      customer: {
+        name: field("customer-name"),
+        email: field("customer-email"),
+        phone: field("customer-phone")
+      },
+      shipping: {
+        line1: field("ship-line1"),
+        line2: field("ship-line2"),
+        city: field("ship-city"),
+        state: state ? state.value : "",
+        postal: field("ship-postal")
+      },
+      policyAccepted: !!(document.getElementById("policy-accept") && document.getElementById("policy-accept").checked)
+    };
+  }
+
+  function field(id) {
+    var el = document.getElementById(id);
+    return el ? el.value.trim() : "";
+  }
+
+  function render() {
+    var order = currentOrder();
+    var priced = pricing.priceOrder({
+      shades: order.shades,
+      state: order.state,
+      hasSomfyRemote: order.hasSomfyRemote
+    });
+    paintRows(order.shades, priced);
+    paintSummary(priced);
+    writeHidden(order, priced);
+    if (submitButton) submitButton.disabled = !priced.ok;
+    return { order: order, priced: priced };
+  }
+
+  function paintRows(shades, priced) {
+    var rows = list.querySelectorAll(".shade-row");
+    for (var i = 0; i < rows.length; i += 1) {
+      var slot = rows[i].querySelector(".shade-line-price");
+      var note = rows[i].querySelector(".shade-line-note");
+      if (!slot) continue;
+      if (!priced.ok && priced.index === i) {
+        slot.textContent = copy.errors[priced.error] || copy.errors.measurements;
+        if (note) note.textContent = priced.error === "width-max" ? copy.call : "";
+      } else if (priced.ok) {
+        slot.textContent = copy.each.replace("{price}", pricing.money(priced.lines[i].unitCents)).replace("{qty}", String(shades[i].quantity));
+        if (note) note.textContent = "";
+      } else if (!priced.ok && (priced.index === undefined || priced.index === null)) {
+        slot.textContent = copy.errors[priced.error] || copy.needSize;
+      } else {
+        slot.textContent = copy.pending;
+        if (note) note.textContent = "";
+      }
+    }
+  }
+
+  function paintSummary(priced) {
+    if (!summary) return;
+    summary.replaceChildren();
+    var title = document.createElement("p");
+    title.className = "shop-summary_label";
+    title.textContent = copy.summaryLabel;
+    summary.appendChild(title);
+
+    if (!priced.ok) {
+      var problem = document.createElement("p");
+      problem.className = "shop-total";
+      problem.textContent = copy.errors[priced.error] || copy.needSize;
+      summary.appendChild(problem);
+      if (priced.error === "width-max") {
+        var call = document.createElement("p");
+        call.appendChild(document.createTextNode(copy.call + " "));
+        var phone = document.createElement("a");
+        phone.href = "tel:" + pricing.config.phoneTel;
+        phone.textContent = pricing.config.phoneDisplay;
+        call.appendChild(phone);
+        summary.appendChild(call);
+      }
+      return;
+    }
+
+    priced.lines.forEach(function (line) {
+      var item = document.createElement("p");
+      item.className = "shop-summary_line";
+      var room = String(line.shade.room || "").trim() || copy.roomFallback;
+      var fabric = line.shade.fabric === "blackout" ? copy.fabricBlackout : copy.fabricLight;
+      var lift = line.shade.lift === "motorized" ? copy.liftMotor : copy.liftManual;
+      item.textContent =
+        room +
+        ", " +
+        pricing.formatInches(line.shade.widthEighths) +
+        " x " +
+        pricing.formatInches(line.shade.heightEighths) +
+        ", " +
+        fabric +
+        ", " +
+        lift +
+        ", " +
+        pricing.money(line.lineCents);
+      summary.appendChild(item);
+    });
+
+    var sub = document.createElement("p");
+    sub.textContent = copy.subtotal + " " + pricing.money(priced.subtotalCents);
+    summary.appendChild(sub);
+
+    var ship = document.createElement("p");
+    ship.textContent = priced.shippingCents == null ? copy.needState : copy.shipping + " " + pricing.money(priced.shippingCents);
+    summary.appendChild(ship);
+
+    var total = document.createElement("p");
+    total.className = "shop-total";
+    total.id = "shop-total";
+    total.textContent = priced.totalCents == null ? pricing.money(priced.subtotalCents) : pricing.money(priced.totalCents);
+    summary.appendChild(total);
+
+    var tax = document.createElement("p");
+    tax.className = "shop-tax-note";
+    tax.textContent = copy.tax;
+    summary.appendChild(tax);
+  }
+
+  function writeHidden(order, priced) {
+    if (!priced.ok) {
+      if (cutSheet) cutSheet.value = "";
+      if (totalField) totalField.value = "";
+      if (shippingField) shippingField.value = "";
+      return;
+    }
+    var full = pricing.priceOrder({
+      shades: order.shades,
+      state: order.shipping.state,
+      hasSomfyRemote: order.hasSomfyRemote
+    });
+    var text = full.cutSheet + "\n\n" + customerBlock(order);
+    if (cutSheet) cutSheet.value = text;
+    if (totalField) totalField.value = full.totalCents == null ? "Shipping pending" : pricing.money(full.totalCents);
+    if (shippingField) shippingField.value = full.shippingCents == null ? "Pending" : pricing.money(full.shippingCents);
+  }
+
+  function customerBlock(order) {
+    return [
+      "Customer: " + order.customer.name,
+      "Email: " + order.customer.email,
+      "Phone: " + order.customer.phone,
+      "Ship to: " + order.shipping.line1 + (order.shipping.line2 ? ", " + order.shipping.line2 : ""),
+      order.shipping.city + ", " + order.shipping.state + " " + order.shipping.postal,
+      "Policy accepted: " + (order.policyAccepted ? "yes" : "no")
+    ].join("\n");
+  }
+
+  function stampRow(row, index) {
+    ["mount", "fabric", "side", "lift"].forEach(function (fieldName) {
+      var inputs = row.querySelectorAll(".shade-" + fieldName);
+      for (var i = 0; i < inputs.length; i += 1) inputs[i].name = "shade-" + index + "-" + fieldName;
+    });
+    var legend = row.querySelector(".shade-index");
+    if (legend) legend.textContent = String(index + 1);
+    var remove = row.querySelector(".shade-remove");
+    if (remove) remove.hidden = list.querySelectorAll(".shade-row").length < 2;
+  }
+
+  function restamp() {
+    var rows = list.querySelectorAll(".shade-row");
+    for (var i = 0; i < rows.length; i += 1) stampRow(rows[i], i);
+    var removes = list.querySelectorAll(".shade-remove");
+    for (var j = 0; j < removes.length; j += 1) removes[j].hidden = rows.length < 2;
+  }
+
+  function addRow(silent) {
+    var row = template.content.firstElementChild.cloneNode(true);
+    list.appendChild(row);
+    restamp();
+    render();
+    if (silent) return;
+    var room = row.querySelector(".shade-room");
+    if (room) {
+      room.value = "";
+      room.focus();
+    }
+  }
+
+  if (addButton) {
+    addButton.addEventListener("click", function () {
+      if (list.querySelectorAll(".shade-row").length >= pricing.config.maxShades) return;
+      addRow(false);
+    });
+  }
+
+  list.addEventListener("click", function (event) {
+    var button = event.target.closest(".shade-remove");
+    if (!button) return;
+    var row = button.closest(".shade-row");
+    if (!row || list.querySelectorAll(".shade-row").length < 2) return;
+    row.remove();
+    restamp();
+    render();
+  });
+
+  form.addEventListener("input", render);
+  form.addEventListener("change", render);
+
+  form.addEventListener(
+    "submit",
+    function (event) {
+      var result = render();
+      if (!result.priced.ok || result.priced.shippingCents == null || !result.order.policyAccepted) {
+        event.preventDefault();
+        event.stopPropagation();
+        showStatus(false, !result.priced.ok ? (copy.errors[result.priced.error] || copy.needSize) : result.priced.shippingCents == null ? copy.needState : copy.needPolicy);
+        if (!result.order.policyAccepted) {
+          var box = document.getElementById("policy-accept");
+          if (box) box.focus();
+        }
+        return;
+      }
+      var missingRoom = result.order.shades.some(function (shade) {
+        return !String(shade.room || "").trim();
+      });
+      if (missingRoom || !form.checkValidity()) {
+        event.preventDefault();
+        event.stopPropagation();
+        if (typeof form.reportValidity === "function") form.reportValidity();
+        showStatus(false, copy.invalid);
+        return;
+      }
+      if (pricing.config.CHECKOUT_MODE === "stripe") {
+        event.preventDefault();
+        event.stopPropagation();
+        startStripe(result.order);
+      }
+    },
+    true
+  );
+
+  function startStripe(order) {
+    var endpoint = String(pricing.config.CHECKOUT_WORKER_URL || "").replace(/\/$/, "");
+    if (!endpoint) {
+      showStatus(false, copy.noWorker);
+      return;
+    }
+    if (submitButton) submitButton.disabled = true;
+    fetch(endpoint + "/checkout", {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify({
+        policyAccepted: true,
+        hasSomfyRemote: order.hasSomfyRemote,
+        customer: order.customer,
+        shipping: order.shipping,
+        shades: order.shades
+      })
+    })
+      .then(function (response) {
+        return response.json().catch(function () { return {}; }).then(function (data) {
+          return { ok: response.ok, data: data };
+        });
+      })
+      .then(function (result) {
+        if (submitButton) submitButton.disabled = false;
+        if (!result.ok || !result.data.url) {
+          showStatus(false, result.data.error || copy.stripeFail);
+          return;
+        }
+        window.location.href = result.data.url;
+      })
+      .catch(function () {
+        if (submitButton) submitButton.disabled = false;
+        showStatus(false, copy.stripeFail);
+      });
+  }
+
+  function showStatus(ok, message) {
+    if (!status) return;
+    status.hidden = false;
+    status.classList.toggle("is-error", !ok);
+    status.classList.toggle("is-success", ok);
+    status.replaceChildren(document.createTextNode(message));
+    if (typeof status.focus === "function") status.focus();
+  }
+
+  function showQueryNote() {
+    var params = new URLSearchParams(window.location.search);
+    var note = document.getElementById("shop-return-note");
+    if (!note) return;
+    if (params.get("paid") === "1") {
+      note.hidden = false;
+      note.textContent = copy.paid;
+    } else if (params.get("canceled") === "1") {
+      note.hidden = false;
+      note.textContent = copy.canceled;
+    }
+  }
+
+  if (pricing.config.CHECKOUT_MODE === "stripe" && submitButton) submitButton.textContent = copy.pay;
+  addRow(true);
+  var firstRoom = list.querySelector(".shade-room");
+  if (firstRoom && !firstRoom.value) firstRoom.value = copy.defaultRoom;
+  render();
+  showQueryNote();
+})();

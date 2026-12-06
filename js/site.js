@@ -50,7 +50,9 @@ var MSD_WEB3FORMS_ACCESS_KEY = "";
           "Thank you. Your estimate request is in. We will follow up at the email or phone you sent. For anything sooner, call 305-951-0485.",
         trade: "Thank you. Your trade inquiry is in. We will reply with next steps for the project.",
         swatches:
-          "Thank you. Your swatch request is in. We will mail the samples to the address you sent and write if we need one more detail."
+          "Thank you. Your swatch request is in. We will mail the samples to the address you sent and write if we need one more detail.",
+        order:
+          "Order request received. We'll send your secure payment link within 1 business day."
       }
     },
     es: {
@@ -74,7 +76,9 @@ var MSD_WEB3FORMS_ACCESS_KEY = "";
         trade:
           "Gracias. Recibimos su consulta para el programa trade. Le responderemos con los siguientes pasos del proyecto.",
         swatches:
-          "Gracias. Recibimos su solicitud de muestras. Las enviaremos a la dirección indicada y le escribiremos si falta algún detalle."
+          "Gracias. Recibimos su solicitud de muestras. Las enviaremos a la dirección indicada y le escribiremos si falta algún detalle.",
+        order:
+          "Recibimos su pedido. Le enviaremos el enlace de pago seguro en el plazo de 1 día hábil."
       }
     }
   };
