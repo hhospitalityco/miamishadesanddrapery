@@ -176,18 +176,47 @@
     <xhtml:link rel="alternate" hreflang="x-default" href="https://miamishadesanddrapery.com/shop.html"/>
   </url>
   <url>
-    <loc>https://miamishadesanddrapery.com/warranty.html</loc>
-    <lastmod>2026-12-06</lastmod>
-  </url>
-  <url>
-    <loc>https://miamishadesanddrapery.com/price-calculator.html</loc>
-    <lastmod>2026-12-06</lastmod>
-  </url>
-  <url>
     <loc>https://miamishadesanddrapery.com/es/muestras-gratis.html</loc>
     <xhtml:link rel="alternate" hreflang="en" href="https://miamishadesanddrapery.com/swatches.html"/>
     <xhtml:link rel="alternate" hreflang="es" href="https://miamishadesanddrapery.com/es/muestras-gratis.html"/>
     <xhtml:link rel="alternate" hreflang="x-default" href="https://miamishadesanddrapery.com/swatches.html"/>
     <lastmod>2026-12-03</lastmod>
+  </url>
+
+  <url>
+    <loc>https://miamishadesanddrapery.com/smart-home.html</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://miamishadesanddrapery.com/guides.html</loc>
+    <lastmod>2026-12-06</lastmod>
+  </url>
+  <url>
+    <loc>https://miamishadesanddrapery.com/warranty.html</loc>
+    <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://miamishadesanddrapery.com/warranty.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://miamishadesanddrapery.com/es/garantia.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://miamishadesanddrapery.com/warranty.html"/>
+  </url>
+  <url>
+    <loc>https://miamishadesanddrapery.com/es/garantia.html</loc>
+    <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://miamishadesanddrapery.com/warranty.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://miamishadesanddrapery.com/es/garantia.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://miamishadesanddrapery.com/warranty.html"/>
+  </url>
+  <url>
+    <loc>https://miamishadesanddrapery.com/price-calculator.html</loc>
+    <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://miamishadesanddrapery.com/price-calculator.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://miamishadesanddrapery.com/es/calculadora-de-precios.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://miamishadesanddrapery.com/price-calculator.html"/>
+  </url>
+  <url>
+    <loc>https://miamishadesanddrapery.com/es/calculadora-de-precios.html</loc>
+    <lastmod>2026-12-06</lastmod>
+    <xhtml:link rel="alternate" hreflang="en" href="https://miamishadesanddrapery.com/price-calculator.html"/>
+    <xhtml:link rel="alternate" hreflang="es" href="https://miamishadesanddrapery.com/es/calculadora-de-precios.html"/>
+    <xhtml:link rel="alternate" hreflang="x-default" href="https://miamishadesanddrapery.com/price-calculator.html"/>
   </url>
 </urlset>
