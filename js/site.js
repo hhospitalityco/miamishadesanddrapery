@@ -38,6 +38,7 @@ var MSD_WEB3FORMS_ACCESS_KEY = "";
       categoryInvalid: "Select at least one product category.",
       categoryLegend: "Product categories",
       sendFail: "We couldn't send that just now. ",
+      sending: "Sending… please keep this page open.",
       emailInstead: "Email it instead",
       orCall: ", or call ",
       listUnreachable: "We couldn't reach the list just now.",
@@ -63,6 +64,7 @@ var MSD_WEB3FORMS_ACCESS_KEY = "";
       categoryInvalid: "Seleccione al menos una categoría.",
       categoryLegend: "Categorías de producto",
       sendFail: "No pudimos enviar el formulario en este momento. ",
+      sending: "Enviando… por favor no cierre esta página.",
       emailInstead: "Envíelo por correo",
       orCall: ", o llame al ",
       listUnreachable: "No pudimos conectar con la lista en este momento.",
@@ -378,6 +380,73 @@ var MSD_WEB3FORMS_ACCESS_KEY = "";
     form.classList.add("is-done");
   }
 
+  /* Delivery reliability (staged Dec 23, 2026):
+     FormSubmit is often slow (measured 26 to 55 s per response on Dec 23).
+     The old 12 s abort cancelled requests before FormSubmit answered, so the
+     visitor saw the error and, when the wait happened during the CORS
+     preflight, the POST was never sent. Each attempt now gets 60 s, and a
+     failed attempt is retried once after 2 s. A retry reuses the same
+     submission_id so a later lead log can spot duplicates. */
+  var FORM_ATTEMPT_TIMEOUT_MS = 60000;
+  var FORM_MAX_ATTEMPTS = 2;
+  var FORM_RETRY_DELAY_MS = 2000;
+
+  function newSubmissionId() {
+    try {
+      if (window.crypto && typeof window.crypto.randomUUID === "function") return window.crypto.randomUUID();
+    } catch (err) {}
+    return "s-" + Date.now().toString(36) + "-" + Math.random().toString(36).slice(2, 10);
+  }
+
+  function showSending(status) {
+    showStatus(status, true, function (node) {
+      node.appendChild(document.createTextNode(ui("sending")));
+    });
+    if (status) status.classList.remove("is-success");
+  }
+
+  function postLead(endpoint, payload) {
+    var controller = typeof AbortController === "function" ? new AbortController() : null;
+    var timer = window.setTimeout(function () {
+      if (controller) controller.abort();
+    }, FORM_ATTEMPT_TIMEOUT_MS);
+    return fetch(endpoint, {
+      method: "POST",
+      headers: { "Content-Type": "application/json", Accept: "application/json" },
+      body: JSON.stringify(payload),
+      signal: controller ? controller.signal : undefined
+    })
+      .then(function (response) {
+        return response.json().catch(function () {
+          return {};
+        }).then(function (data) {
+          window.clearTimeout(timer);
+          if (!endpointAccepts(endpoint, data, response.ok)) {
+            var refused = new Error("endpoint refused");
+            refused.refused = true;
+            throw refused;
+          }
+          return true;
+        });
+      })
+      .catch(function (err) {
+        window.clearTimeout(timer);
+        throw err;
+      });
+  }
+
+  function postLeadWithRetry(endpoint, payload, attempt) {
+    attempt = attempt || 1;
+    return postLead(endpoint, payload).catch(function (err) {
+      if (attempt >= FORM_MAX_ATTEMPTS) throw err;
+      return new Promise(function (resolve) {
+        window.setTimeout(resolve, FORM_RETRY_DELAY_MS);
+      }).then(function () {
+        return postLeadWithRetry(endpoint, payload, attempt + 1);
+      });
+    });
+  }
+
   function showFallback(form, status) {
     showStatus(status, false, function (node) {
       node.appendChild(document.createTextNode(ui("sendFail")));
@@ -438,30 +507,12 @@ var MSD_WEB3FORMS_ACCESS_KEY = "";
         return;
       }
       if (button) button.disabled = true;
-      var controller = typeof AbortController === "function" ? new AbortController() : null;
-      var timer = window.setTimeout(function () {
-        if (controller) controller.abort();
-      }, 12000);
-      fetch(endpoint, {
-        method: "POST",
-        headers: { "Content-Type": "application/json", Accept: "application/json" },
-        body: JSON.stringify(payloadFromForm(form)),
-        signal: controller ? controller.signal : undefined
-      })
-        .then(function (response) {
-          return response.json().catch(function () {
-            return {};
-          }).then(function (data) {
-            return { ok: response.ok, data: data };
-          });
-        })
-        .then(function (result) {
-          window.clearTimeout(timer);
+      showSending(status);
+      var payload = payloadFromForm(form);
+      payload.submission_id = newSubmissionId();
+      postLeadWithRetry(endpoint, payload)
+        .then(function () {
           if (button) button.disabled = false;
-          if (!endpointAccepts(endpoint, result.data, result.ok)) {
-            showFallback(form, status);
-            return;
-          }
           showThanks(form, status);
           trackConversion({
             kind: "lead",
@@ -470,7 +521,6 @@ var MSD_WEB3FORMS_ACCESS_KEY = "";
           });
         })
         .catch(function () {
-          window.clearTimeout(timer);
           if (button) button.disabled = false;
           showFallback(form, status);
         });
