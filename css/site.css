@@ -5604,3 +5604,44 @@ label.shop-field > span.inch-input {
     grid-template-columns: 1fr;
   }
 }
+
+/* Drapery workroom landing pages ---------------------------------- */
+
+.trade-prose {
+  max-width: 44rem;
+  margin: 0 0 1.15rem;
+  color: var(--charcoal);
+  font-size: 1.02rem;
+  line-height: 1.65;
+}
+
+.trade-prose a {
+  color: var(--ink);
+  text-underline-offset: 0.18em;
+}
+
+.trade-section .breadcrumbs {
+  margin-bottom: 1.35rem;
+}
+
+.trade-grid--split {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.trade-section .faq summary {
+  font-size: 1.05rem;
+  line-height: 1.45;
+}
+
+.trade-section .faq details p {
+  max-width: 46rem;
+  color: var(--charcoal);
+  font-size: 1rem;
+  line-height: 1.65;
+}
+
+@media screen and (max-width: 640px) {
+  .trade-grid--split {
+    grid-template-columns: 1fr;
+  }
+}
